@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Development &amp; Building — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="Development &amp; Building" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html" aria-current="page">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>Development &amp; Building</h1>
+        
+        <div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy bash code snippet">Copy</button></div><pre tabindex="0"><code class="language-bash"># Install dependencies
+npm install
+
+# Start local dev sandbox (serves index.html)
+npm run dev
+
+# Build npm library bundle + Shadow DOM web component (outputs to dist/)
+npm run build
+
+# Regenerate the multi-page documentation site in docs/guide/ from readme.md
+npm run docs:sync
+
+# Run automated test suite
+npm test
+
+# Build static GitHub Pages demo site + docs/guide/ (outputs to docs/)
+npm run build:docs</code></pre></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./visual-indicators-node-legend.html"><span class="pager-dir">← Previous</span><span class="pager-title">Visual Indicators &amp; Node Legend</span></a><a class="pager-link next" href="./license.html"><span class="pager-dir">Next →</span><span class="pager-title">License</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Configuration Options &amp; API — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="Pass these options as the second argument to new LinkedArtViewer(target, options):" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html" aria-current="page">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>Configuration Options &amp; API</h1>
+        
+        <p>Pass these options as the second argument to <code>new LinkedArtViewer(target, options)</code>:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code>string</code></td><td><code>&#39;&#39;</code></td><td>Linked Art JSON-LD endpoint URL to fetch. In inline mode, loads immediately on mount; in modal mode, lazy-loads when the modal opens.</td></tr><tr><td><code>data</code></td><td><code>object | string | null</code></td><td><code>null</code></td><td>Pre-loaded Linked Art JSON-LD object or JSON string. Takes precedence over <code>url</code> on initial render.</td></tr><tr><td><code>theme</code></td><td><code>&#39;light&#39; | &#39;dark&#39;</code></td><td><code>&#39;dark&#39;</code></td><td>Initial color theme of the viewer UI and D3 graph canvas. Users can switch themes via the header toggle button.</td></tr><tr><td><code>accent</code></td><td><code>string</code></td><td><code>&#39;&#39;</code> (<code>&#39;indigo&#39;</code>)</td><td>Accent preset (<code>indigo</code>, <code>emerald</code>, <code>amber</code>, <code>rose</code>, <code>sky</code>, <code>violet</code>, <code>teal</code>, <code>slate</code>) or any valid CSS color.</td></tr><tr><td><code>themeTokens</code></td><td><code>object | null</code></td><td><code>null</code></td><td>Scoped design token overrides (<code>surfaceBg</code>, <code>panelBg</code>, <code>borderColor</code>, <code>radius</code>, <code>fontSans</code>, <code>fontMono</code>, <code>graphBg</code>, <code>edgeColor</code>, <code>edgeLabelColor</code>, <code>nodeLabelColor</code>, <code>nodeTypeColor</code>, <code>nodeColors</code>, <code>cssVars</code>).</td></tr><tr><td><code>customCss</code></td><td><code>string</code></td><td><code>&#39;&#39;</code></td><td>Optional CSS string injected into a <code>&lt;style&gt;</code> tag inside the viewer wrapper.</td></tr><tr><td><code>logo</code></td><td><code>string | { src, alt?, href?, width?, height? } | null</code></td><td><code>null</code></td><td>Optional toolbar logo rendered in the header (automatically constrained to a maximum of <code>36×36</code> px).</td></tr><tr><td><code>modal</code></td><td><code>boolean</code></td><td><code>false</code></td><td>When <code>true</code>, mounts a trigger button that opens the viewer inside a modal dialog. When <code>false</code>, renders inline.</td></tr><tr><td><code>buttonText</code></td><td><code>string</code></td><td><code>&#39;View Linked Art JSON-LD&#39;</code></td><td>Label text for the modal trigger button (used when <code>modal: true</code>).</td></tr><tr><td><code>showUrlInput</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Displays an interactive URL input bar and Load button in the viewer header.</td></tr><tr><td><code>height</code></td><td><code>string</code></td><td><code>&#39;680px&#39;</code></td><td>CSS height of the inline viewer container (minimum <code>520px</code>). Ignored when <code>modal: true</code> (uses <code>85vh</code>).</td></tr><tr><td><code>fetchOptions</code></td><td><code>RequestInit</code></td><td><code>{}</code></td><td>Additional options passed to <code>fetch()</code> when requesting <code>url</code> (e.g., <code>headers</code>, <code>credentials</code>).</td></tr><tr><td><code>onNodeSelect</code></td><td><code>(node | null) =&gt; void</code></td><td><code>null</code></td><td>Callback fired when a graph node is selected or deselected.</td></tr><tr><td><code>onModeChange</code></td><td><code>(mode) =&gt; void</code></td><td><code>null</code></td><td>Callback fired when the active view mode changes.</td></tr><tr><td><code>onThemeChange</code></td><td><code>(theme) =&gt; void</code></td><td><code>null</code></td><td>Callback fired when the theme toggles between <code>&#39;light&#39;</code> and <code>&#39;dark&#39;</code>.</td></tr><tr><td><code>onDataLoad</code></td><td><code>(data) =&gt; void</code></td><td><code>null</code></td><td>Callback fired when a Linked Art payload is parsed and loaded.</td></tr><tr><td><code>onError</code></td><td><code>(err: Error) =&gt; void</code></td><td><code>null</code></td><td>Callback fired when fetching or parsing fails.</td></tr></tbody></table></div>
+<h3 id="instance-methods">Instance Methods<a class="heading-anchor" href="#instance-methods" aria-label="Link to Instance Methods">#</a></h3>
+<p>Once instantiated (<code>const viewer = new LinkedArtViewer(...)</code>), the following methods are available:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Signature</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>loadUrl(url)</code></td><td><code>(url: string) =&gt; Promise&lt;void&gt;</code></td><td>Fetches Linked Art JSON-LD from <code>url</code> and renders the active view.</td></tr><tr><td><code>setData(json)</code></td><td><code>(json: object | string) =&gt; void</code></td><td>Parses and renders a JSON-LD object or JSON string immediately.</td></tr><tr><td><code>setMode(mode)</code></td><td><code>(mode: &#39;graph&#39; | &#39;tree&#39; | &#39;raw&#39; | &#39;triples&#39; | &#39;turtle&#39;) =&gt; Promise&lt;void&gt;</code></td><td>Switches the active tab (<code>graph</code>, <code>tree</code>, <code>raw</code> JSON, <code>triples</code> N-Quads, or <code>turtle</code> <code>.ttl</code>).</td></tr><tr><td><code>setLayout(layout)</code></td><td><code>(layout: &#39;force&#39; | &#39;radial&#39;) =&gt; void</code></td><td>Switches between Force-Directed and Radial Tree graph layouts.</td></tr><tr><td><code>expandUri(uri)</code></td><td><code>(uri: string) =&gt; Promise&lt;void&gt;</code></td><td>Dereferences a Linked Art entity URI and merges its subgraph into the current graph.</td></tr><tr><td><code>zoomToFit()</code></td><td><code>() =&gt; void</code></td><td>Fits the active graph neatly within the viewport.</td></tr><tr><td><code>exportSvg()</code> / <code>exportPng()</code></td><td><code>() =&gt; void</code></td><td>Downloads the current graph visualization as SVG or 2x PNG.</td></tr><tr><td><code>setTheme(theme)</code></td><td><code>(theme: &#39;light&#39; | &#39;dark&#39;) =&gt; void</code></td><td>Sets the viewer theme and re-renders graph node/edge colors to match.</td></tr><tr><td><code>toggleTheme()</code></td><td><code>() =&gt; void</code></td><td>Toggles between <code>&#39;light&#39;</code> and <code>&#39;dark&#39;</code> themes.</td></tr><tr><td><code>setAccent(accent)</code></td><td><code>(accent: string) =&gt; void</code></td><td>Updates the accent preset or custom color and refreshes graph styling.</td></tr><tr><td><code>setThemeTokens(tokens)</code></td><td><code>(tokens: object | null) =&gt; void</code></td><td>Updates scoped CSS custom property tokens and refreshes graph/inspector styling.</td></tr><tr><td><code>setCustomCss(css)</code></td><td><code>(css: string) =&gt; void</code></td><td>Replaces the viewer&#39;s injected custom CSS string.</td></tr><tr><td><code>setLogo(logo)</code></td><td><code>(logo: string | object | null) =&gt; void</code></td><td>Sets or clears the toolbar logo (clamped to 36×36 px max).</td></tr><tr><td><code>openModal()</code></td><td><code>() =&gt; void</code></td><td>Opens the modal dialog (when <code>modal: true</code>).</td></tr><tr><td><code>closeModal()</code></td><td><code>() =&gt; void</code></td><td>Closes the modal dialog (when <code>modal: true</code>).</td></tr><tr><td><code>destroy()</code></td><td><code>() =&gt; void</code></td><td>Stops any running D3 force simulation, removes global listeners, and clears the container.</td></tr></tbody></table></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./css-theming-design-tokens.html"><span class="pager-dir">← Previous</span><span class="pager-title">CSS Theming &amp; Design Tokens</span></a><a class="pager-link next" href="./visual-indicators-node-legend.html"><span class="pager-dir">Next →</span><span class="pager-title">Visual Indicators &amp; Node Legend</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-3"><a href="#instance-methods">Instance Methods</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

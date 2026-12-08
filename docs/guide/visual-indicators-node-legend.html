@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visual Indicators &amp; Node Legend — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="In Graph mode, click Legend &amp; Filters in the graph bar to open the slide-over Legend Drawer (part=&quot;legend-drawer&quot;), which displays live entity counts for the active record, interac" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html" aria-current="page">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>Visual Indicators &amp; Node Legend</h1>
+        
+        <p>In <strong>Graph</strong> mode, click <strong>Legend &amp; Filters</strong> in the graph bar to open the slide-over <strong>Legend Drawer</strong> (<code>part=&quot;legend-drawer&quot;</code>), which displays live entity counts for the active record, interactive category filters, and full coverage of Linked Art v1.0 / v1.1 CIDOC-CRM classes:</p>
+<ul><li><strong>Node Colors by Linked Art Category:</strong><ul><li><strong>Amber / Yellow (<code>#f59e0b</code> – <code>#eab308</code>):</strong> <code>HumanMadeObject</code>, <code>Set</code>, <code>Collection</code>, <code>PhysicalThing</code>, <code>PhysicalFeature</code></li><li><strong>Purple (<code>#a855f7</code> – <code>#6d28d9</code>):</strong> <code>Production</code>, <code>Creation</code>, <code>Modification</code>, <code>Destruction</code>, <code>Activity</code>, <code>Event</code>, <code>Period</code>, <code>Encounter</code>, <code>Move</code>, <code>Acquisition</code>, <code>TransferOfCustody</code>, <code>TransferOfTitle</code>, <code>Payment</code>, <code>AttributeAssignment</code>, <code>Formation</code>, <code>Dissolution</code>, <code>Birth</code>, <code>Death</code>, <code>Joining</code>, <code>Leaving</code>, <code>BeginningOfExistence</code>, <code>EndOfExistence</code>, <code>PartAddition</code>, <code>PartRemoval</code>, <code>ProvenanceEntry</code></li><li><strong>Indigo (<code>#818cf8</code>):</strong> <code>TimeSpan</code></li><li><strong>Blue (<code>#3b82f6</code> / <code>#0284c7</code>):</strong> <code>Person</code>, <code>Group</code>, <code>Actor</code></li><li><strong>Emerald (<code>#10b981</code>):</strong> <code>Place</code></li><li><strong>Pink (<code>#ec4899</code> / <code>#f472b6</code>):</strong> <code>Type</code>, <code>Language</code>, <code>Concept</code></li><li><strong>Orange (<code>#fb923c</code>):</strong> <code>Material</code></li><li><strong>Cyan (<code>#06b6d4</code> – <code>#0ea5e9</code>):</strong> <code>Dimension</code>, <code>MeasurementUnit</code>, <code>MonetaryAmount</code>, <code>Currency</code></li><li><strong>Teal / Sky (<code>#14b8a6</code> – <code>#38bdf8</code>):</strong> <code>LinguisticObject</code>, <code>Name</code>, <code>Identifier</code>, <code>InformationObject</code>, <code>PropositionalObject</code></li><li><strong>Rose (<code>#f43f5e</code> – <code>#e11d48</code>):</strong> <code>VisualItem</code>, <code>DigitalObject</code>, <code>DigitalService</code></li><li><strong>Red / Coral (<code>#ef4444</code> / <code>#f97316</code>):</strong> <code>Right</code>, <code>Phase</code></li></ul></li><li><strong>Corner Dots on Nodes:</strong><ul><li><strong>Green dot (top-right):</strong> Node has WKT geographic coordinates (<code>defined_by</code>) with an OpenStreetMap link in the inspector.</li><li><strong>Rose dot (top-right):</strong> Node has an associated image preview (<code>access_point</code> / <code>digitally_shown_by</code>).</li><li><strong>Indigo dot (top-left):</strong> Event or activity node has an attached <code>TimeSpan</code>.</li></ul></li></ul>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./configuration-options-api.html"><span class="pager-dir">← Previous</span><span class="pager-title">Configuration Options &amp; API</span></a><a class="pager-link next" href="./development-building.html"><span class="pager-dir">Next →</span><span class="pager-title">Development &amp; Building</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

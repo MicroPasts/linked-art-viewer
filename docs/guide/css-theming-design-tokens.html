@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS Theming &amp; Design Tokens — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="Both LinkedArtViewer and &lt;linked-art-viewer&gt; support scoped CSS theming without affecting the host document." />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html" aria-current="page">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>CSS Theming &amp; Design Tokens</h1>
+        
+        <p>Both <code>LinkedArtViewer</code> and <code>&lt;linked-art-viewer&gt;</code> support scoped CSS theming without affecting the host document.</p>
+<h3 id="1-built-in-accent-presets-custom-colors">1. Built-in Accent Presets &amp; Custom Colors<a class="heading-anchor" href="#1-built-in-accent-presets-custom-colors" aria-label="Link to 1. Built-in Accent Presets &amp; Custom Colors">#</a></h3>
+<p>Choose one of 8 curated accent palettes (<code>indigo</code>, <code>emerald</code>, <code>amber</code>, <code>rose</code>, <code>sky</code>, <code>violet</code>, <code>teal</code>, <code>slate</code>) or pass any valid CSS color (<code>#hex</code>, <code>rgb()</code>, <code>hsl()</code>, <code>oklch()</code>):</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">const viewer = new LinkedArtViewer(&#39;#viewer&#39;, {
+  data: samplePayload,
+  theme: &#39;dark&#39;,
+  accent: &#39;teal&#39;, // or &#39;#b45309&#39; or &#39;oklch(0.65 0.18 250)&#39;
+});
+
+// Update dynamically at runtime
+viewer.setAccent(&#39;amber&#39;);</code></pre></div>
+<h3 id="2-fine-grained-design-tokens-themetokens">2. Fine-Grained Design Tokens (<code>themeTokens</code>)<a class="heading-anchor" href="#2-fine-grained-design-tokens-themetokens" aria-label="Link to 2. Fine-Grained Design Tokens (themeTokens)">#</a></h3>
+<p>Pass <code>themeTokens</code> to customize surfaces, typography, border radii, D3 graph canvas colors, and per-class CIDOC-CRM node colors:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">const viewer = new LinkedArtViewer(&#39;#viewer&#39;, {
+  data: samplePayload,
+  theme: &#39;dark&#39;,
+  accent: &#39;amber&#39;,
+  themeTokens: {
+    fontSans: &#39;&quot;Inter&quot;, system-ui, sans-serif&#39;,
+    fontMono: &#39;&quot;JetBrains Mono&quot;, monospace&#39;,
+    surfaceBg: &#39;#0c0a09&#39;,
+    panelBg: &#39;#1c1917&#39;,
+    borderColor: &#39;#44403c&#39;,
+    radius: &#39;1rem&#39;,
+    graphBg: &#39;#141210&#39;,
+    edgeColor: &#39;#78716c&#39;,
+    edgeLabelColor: &#39;#a8a29e&#39;,
+    nodeLabelColor: &#39;#fafaf9&#39;,
+    nodeTypeColor: &#39;#d6d3d1&#39;,
+    nodeColors: {
+      HumanMadeObject: &#39;#eab308&#39;,
+      Person: &#39;#38bdf8&#39;,
+      Place: &#39;#34d399&#39;,
+    },
+    cssVars: {
+      &#39;--lav-accent-strong&#39;: &#39;#d97706&#39;,
+    },
+  },
+});</code></pre></div>
+<h3 id="3-pure-css-custom-properties">3. Pure CSS Custom Properties<a class="heading-anchor" href="#3-pure-css-custom-properties" aria-label="Link to 3. Pure CSS Custom Properties">#</a></h3>
+<p>You can also theme the viewer purely from CSS (works on a parent container in Light DOM or directly on <code>&lt;linked-art-viewer&gt;</code> in Shadow DOM, because CSS custom properties inherit across the shadow boundary):</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">css</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy css code snippet">Copy</button></div><pre tabindex="0"><code class="language-css">linked-art-viewer.museum-theme,
+.museum-theme .lav-root {
+  --lav-surface: #0f172a;
+  --lav-panel: #1e293b;
+  --lav-border: #334155;
+  --lav-graph-bg: #020617;
+  --lav-radius: 14px;
+  --lav-font-sans: &#39;Source Sans 3&#39;, system-ui, sans-serif;
+  --lav-edge-color: #64748b;
+  --lav-edge-label: #94a3b8;
+  --lav-node-label: #f8fafc;
+  --lav-node-type: #cbd5e1;
+  --lav-node-HumanMadeObject: #f59e0b;
+  --lav-node-Place: #10b981;
+}</code></pre></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./shadow-dom-web-component.html"><span class="pager-dir">← Previous</span><span class="pager-title">Shadow DOM Web Component</span></a><a class="pager-link next" href="./configuration-options-api.html"><span class="pager-dir">Next →</span><span class="pager-title">Configuration Options &amp; API</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-3"><a href="#1-built-in-accent-presets-custom-colors">1. Built-in Accent Presets &amp; Custom Colors</a></li><li class="toc-item depth-3"><a href="#2-fine-grained-design-tokens-themetokens">2. Fine-Grained Design Tokens (themeTokens)</a></li><li class="toc-item depth-3"><a href="#3-pure-css-custom-properties">3. Pure CSS Custom Properties</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

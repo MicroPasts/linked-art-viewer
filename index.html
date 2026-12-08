@@ -3,23 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Linked Art Viewer — Dev Sandbox</title>
+    <title>Linked Art Viewer — Interactive Configuration Playground &amp; Shadow DOM Demo</title>
   </head>
-  <body class="bg-slate-100 text-slate-900 p-8 space-y-8 font-sans">
+  <body class="bg-slate-100 text-slate-900 p-6 md:p-8 space-y-8 font-sans">
     <div class="max-w-6xl mx-auto space-y-6">
+      <!-- Top Bar -->
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 class="text-xl font-bold">Linked Art Network Graph Viewer</h1>
-          <p class="text-sm text-slate-600">Local development sandbox (<code>npm run dev</code>)</p>
+          <p class="text-sm text-slate-600">
+            Interactive Linked Art JSON-LD viewer with CSS theming, RDF Turtle/N-Quads &amp; Shadow DOM Web Component
+          </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a
+            href="./guide/index.html"
+            class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white hover:bg-slate-700 transition"
+          >
+            Documentation Guide
+          </a>
+
+          <label
+            class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+          >
+            Upload JSON-LD
+            <input id="upload-json-file" type="file" accept=".json,.jsonld,application/json,application/ld+json" class="hidden" />
+          </label>
+
           <button
-            id="load-sample-var"
+            id="toggle-paste-json"
             type="button"
             class="px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-500 transition"
           >
-            Load Sample JS Variable
+            Paste JSON
           </button>
 
           <!-- Modal Trigger Mount Point -->
@@ -27,41 +44,751 @@
         </div>
       </div>
 
-      <!-- Inline Viewer Mount Point -->
-      <div id="inline-viewer"></div>
+      <!-- Optional Paste JSON Drawer -->
+      <div id="paste-json-drawer" class="hidden p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="paste-json-input" class="text-xs font-semibold text-slate-700">
+            Paste a Linked Art JSON-LD object below and load it into both viewers:
+          </label>
+          <span id="paste-json-error" class="text-xs text-red-600 font-medium"></span>
+        </div>
+        <textarea
+          id="paste-json-input"
+          rows="6"
+          placeholder='{"@context":"https://linked.art/ns/v1/linked-art.json","id":"https://example.org/object/1","type":"HumanMadeObject","_label":"Sample Object"}'
+          class="w-full p-2.5 rounded-lg border border-slate-300 font-mono text-xs bg-slate-50 text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+        ></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            id="cancel-paste-json"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 text-slate-600 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            id="apply-paste-json"
+            type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-500"
+          >
+            Load JSON Object
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Configuration Playground & Live Code Generator -->
+      <section class="rounded-xl bg-white border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Configuration Playground &amp; Code Generator</h2>
+            <p class="text-xs text-slate-500">
+              Adjust options below to preview changes live in both viewers and copy the generated integration snippet.
+            </p>
+          </div>
+          <span id="event-status" class="text-[11px] font-mono text-slate-500">
+            Click any node in the Shadow DOM viewer to see composed events
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+          <!-- Controls Column -->
+          <div class="lg:col-span-5 p-5 space-y-4 text-xs">
+            <div class="space-y-1">
+              <label for="preset-select" class="block font-semibold text-slate-700">Sample Linked Art Record</label>
+              <select
+                id="preset-select"
+                class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800"
+              >
+                <option value="getty" selected>Getty Museum — Temple of Olympian Zeus</option>
+                <option value="pas-coin">Archaeological Find — Roman Gold Aureus (WKT + Attribution)</option>
+                <option value="iiif-bust">Marble Bust — IIIF Manifest &amp; Production</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="cfg-theme" class="block font-semibold text-slate-700">Theme</label>
+                <select id="cfg-theme" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                  <option value="dark" selected>Dark</option>
+                  <option value="light">Light</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label for="cfg-layout" class="block font-semibold text-slate-700">Graph Layout</label>
+                <select id="cfg-layout" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                  <option value="force" selected>Force-Directed</option>
+                  <option value="radial">Radial Tree</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="accent-select" class="block font-semibold text-slate-700">Accent Preset</label>
+                <div class="flex items-center gap-1.5">
+                  <select id="accent-select" class="flex-1 px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                    <option value="indigo" selected>Indigo</option>
+                    <option value="emerald">Emerald</option>
+                    <option value="amber">Amber</option>
+                    <option value="rose">Rose</option>
+                    <option value="sky">Sky</option>
+                    <option value="violet">Violet</option>
+                    <option value="teal">Teal</option>
+                    <option value="slate">Slate</option>
+                    <option value="custom">Custom Hex…</option>
+                  </select>
+                  <input
+                    id="accent-custom-color"
+                    type="color"
+                    value="#0d9488"
+                    title="Pick custom accent hex color"
+                    class="hidden w-8 h-8 rounded border border-slate-300 cursor-pointer bg-white p-0.5"
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label for="surface-preset" class="block font-semibold text-slate-700">Theme Tokens</label>
+                <select id="surface-preset" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                  <option value="default" selected>Default</option>
+                  <option value="museum-warm">Museum Warm Stone (Dark)</option>
+                  <option value="parchment">Archival Parchment (Light)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="cfg-height" class="block font-semibold text-slate-700">Viewer Height</label>
+                <select id="cfg-height" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                  <option value="540px">540px</option>
+                  <option value="620px" selected>620px</option>
+                  <option value="680px">680px</option>
+                  <option value="760px">760px</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label for="cfg-radius" class="block font-semibold text-slate-700">Border Radius</label>
+                <select id="cfg-radius" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                  <option value="0px">Sharp (0px)</option>
+                  <option value="0.5rem">Subtle (0.5rem)</option>
+                  <option value="0.75rem" selected>Default (0.75rem)</option>
+                  <option value="1.25rem">Rounded (1.25rem)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                <input id="cfg-show-url" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+                <span>Show URL bar</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                <input id="cfg-show-logo" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+                <span>Toolbar logo (36×36 max)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                <input id="cfg-modal-code" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
+                <span>Modal mode snippet</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Code Generator Column -->
+          <div class="lg:col-span-7 flex flex-col bg-slate-950 text-slate-100">
+            <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex flex-wrap rounded-md bg-slate-900 p-0.5 border border-slate-800 text-[11px]" role="tablist" aria-label="Code sample framework">
+                <button type="button" data-code-tab="js" class="px-2.5 py-1 rounded font-semibold bg-indigo-600 text-white transition">JavaScript</button>
+                <button type="button" data-code-tab="wc" class="px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">Web Component</button>
+                <button type="button" data-code-tab="react" class="px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">React</button>
+                <button type="button" data-code-tab="vue" class="px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">Vue 3</button>
+                <button type="button" data-code-tab="css" class="px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">CSS Tokens</button>
+              </div>
+
+              <button
+                id="copy-generated-code"
+                type="button"
+                class="px-2.5 py-1 text-[11px] font-semibold rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+              >
+                Copy Code
+              </button>
+            </div>
+
+            <pre class="flex-1 p-4 overflow-x-auto text-[11.5px] leading-relaxed font-mono text-emerald-300 max-h-[340px]"><code id="generated-code-output"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Standard Light DOM Inline Viewer -->
+      <section class="space-y-2">
+        <h2 class="text-sm font-semibold text-slate-700">Standard Inline Viewer (<code>LinkedArtViewer</code>)</h2>
+        <div id="inline-viewer"></div>
+      </section>
+
+      <!-- 2. Encapsulated Shadow DOM Web Component -->
+      <section class="space-y-2">
+        <h2 class="text-sm font-semibold text-slate-700">
+          Shadow DOM Web Component (<code>&lt;linked-art-viewer&gt;</code>)
+        </h2>
+        <linked-art-viewer
+          id="shadow-viewer"
+          theme="dark"
+          accent="indigo"
+          height="620px"
+          radius="0.75rem"
+          show-url-input="true"
+          logo-src="./micropasts-logo.webp"
+          logo-alt="MicroPasts"
+          logo-href="https://micropasts.org/"
+          logo-width="32"
+          logo-height="32"
+        ></linked-art-viewer>
+      </section>
     </div>
 
     <script type="module">
       import { LinkedArtViewer } from './src/index.js';
+      import './src/web-component.js';
+      import gettySample from './public/sample-getty.json';
 
-      async function init() {
-        // Fetch the local JSON file into a JS variable
-        const samplePayload = await fetch('./sample-getty.json').then((res) => res.json());
+      const PRESETS = {
+        getty: gettySample,
+        'pas-coin': {
+          '@context': 'https://linked.art/ns/v1/linked-art.json',
+          id: 'https://finds.org.uk/database/artefacts/record/id/100001',
+          type: 'HumanMadeObject',
+          _label: 'Roman Gold Aureus of Hadrian',
+          classified_as: [
+            { id: 'http://vocab.getty.edu/aat/300037222', type: 'Type', _label: 'Coin (Aureus)' },
+          ],
+          made_of: [
+            { id: 'http://vocab.getty.edu/aat/300011021', type: 'Material', _label: 'Gold' },
+          ],
+          dimension: [
+            { type: 'Dimension', _label: 'Weight: 7.28 g', value: 7.28, unit: { type: 'MeasurementUnit', _label: 'grams' } },
+          ],
+          produced_by: {
+            type: 'Production',
+            _label: 'Minting at Rome',
+            timespan: {
+              type: 'TimeSpan',
+              _label: 'AD 119–122',
+              begin_of_the_begin: '0119-01-01T00:00:00Z',
+              end_of_the_end: '0122-12-31T23:59:59Z',
+            },
+            carried_out_by: [
+              { id: 'http://nomisma.org/id/hadrian', type: 'Person', _label: 'Hadrian (Authority)' },
+            ],
+            took_place_at: [
+              { id: 'http://nomisma.org/id/rome', type: 'Place', _label: 'Rome Mint', defined_by: 'POINT(12.4964 41.9028)' },
+            ],
+          },
+          encountered: {
+            type: 'Encounter',
+            _label: 'Discovery in Norfolk',
+            took_place_at: [
+              { type: 'Place', _label: 'Norwich, Norfolk', defined_by: 'POINT(1.2974 52.6309)' },
+            ],
+          },
+          assigned_by: [
+            {
+              type: 'AttributeAssignment',
+              assigned_property: 'classified_as',
+              carried_out_by: { type: 'Person', _label: 'Finds Liaison Officer' },
+              technique: { type: 'Type', _label: 'Numismatic Typology (RIC II)' },
+              rationale: 'Obverse legend <em>IMP CAESAR TRAIAN HADRIANVS AVG</em> matches <a href="http://nomisma.org/id/ric.2.hdn.110">RIC II 110</a>.',
+              assigned: { id: 'http://nomisma.org/id/ric.2.hdn.110', type: 'Type', _label: 'RIC II Hadrian 110' },
+            },
+          ],
+          referred_to_by: [
+            {
+              type: 'LinguisticObject',
+              _label: 'Obverse Inscription',
+              content: '<p>Obverse legend: <strong>IMP CAESAR TRAIAN HADRIANVS AVG</strong><br>Laureate bust of Hadrian facing right.</p>',
+            },
+          ],
+        },
+        'iiif-bust': {
+          '@context': 'https://linked.art/ns/v1/linked-art.json',
+          id: 'https://example.org/museum/object/marble-bust-42',
+          type: 'HumanMadeObject',
+          _label: 'Marble Portrait Bust',
+          made_of: [{ id: 'http://vocab.getty.edu/aat/300011443', type: 'Material', _label: 'Carrara Marble' }],
+          produced_by: {
+            type: 'Production',
+            _label: 'Carving of Marble Bust',
+            timespan: {
+              type: 'TimeSpan',
+              _label: 'ca. 1760–1775',
+              begin_of_the_begin: '1760-01-01',
+              end_of_the_end: '1775-12-31',
+            },
+            carried_out_by: [{ id: 'https://example.org/person/sculptor-1', type: 'Person', _label: 'Workshop of Joseph Nollekens' }],
+            took_place_at: [{ id: 'https://example.org/place/london', type: 'Place', _label: 'London', defined_by: 'POINT(-0.1276 51.5072)' }],
+          },
+          subject_of: [
+            {
+              id: 'https://media.getty.edu/iiif/manifest/cbeb7d35-e11e-426c-b48d-f028a7c3e056',
+              type: 'DigitalObject',
+              _label: 'IIIF Presentation Manifest',
+              format: 'application/ld+json;profile="http://iiif.io/api/presentation/3/context.json"',
+              conforms_to: [{ id: 'http://iiif.io/api/presentation/3/context.json', type: 'InformationObject' }],
+            },
+          ],
+        },
+      };
 
-        // 1. Initialize inline viewer from the parsed variable
-        const inlineViewer = new LinkedArtViewer('#inline-viewer', {
-          data: samplePayload,
-          url: samplePayload.id,
+      const SURFACE_PRESETS = {
+        default: { theme: null, tokens: null },
+        'museum-warm': {
           theme: 'dark',
-          showUrlInput: true,
-          height: '640px',
-        });
-
-        // Reload the JS variable after browsing other URLs
-        document.getElementById('load-sample-var').addEventListener('click', () => {
-          inlineViewer.setData(samplePayload);
-        });
-
-        // 2. Initialize modal trigger button
-        new LinkedArtViewer('#modal-demo', {
-          modal: true,
-          buttonText: 'Open Modal Viewer',
-          data: samplePayload,
+          tokens: {
+            surfaceBg: '#0c0a09',
+            panelBg: '#1c1917',
+            borderColor: '#44403c',
+            graphBg: '#141210',
+            edgeColor: '#78716c',
+            edgeLabelColor: '#a8a29e',
+            nodeLabelColor: '#fafaf9',
+            nodeTypeColor: '#d6d3d1',
+          },
+        },
+        parchment: {
           theme: 'light',
+          tokens: {
+            surfaceBg: '#fcfaf5',
+            panelBg: '#f5f0e6',
+            borderColor: '#d6cbb8',
+            graphBg: '#f9f6ee',
+            edgeColor: '#9c8f7a',
+            edgeLabelColor: '#6b5e4c',
+            nodeLabelColor: '#292524',
+            nodeTypeColor: '#57534e',
+          },
+        },
+      };
+
+      const DEMO_LOGO = {
+        src: './micropasts-logo.webp',
+        alt: 'MicroPasts',
+        href: 'https://micropasts.org/',
+        width: 32,
+        height: 32,
+      };
+
+      const configState = {
+        preset: 'getty',
+        theme: 'dark',
+        layout: 'force',
+        accent: 'indigo',
+        surfacePreset: 'default',
+        height: '620px',
+        radius: '0.75rem',
+        showUrlInput: true,
+        showLogo: true,
+        modal: false,
+        codeTab: 'js',
+      };
+
+      let currentPayload = PRESETS.getty;
+
+      // Initialize viewers
+      let inlineViewer = null;
+      const shadowEl = document.getElementById('shadow-viewer');
+      const statusEl = document.getElementById('event-status');
+
+      const modalViewer = new LinkedArtViewer('#modal-demo', {
+        modal: true,
+        buttonText: 'Open Modal Viewer',
+        data: currentPayload,
+        theme: 'light',
+        accent: 'amber',
+        logo: DEMO_LOGO,
+      });
+
+      function buildActiveTokens() {
+        const base = SURFACE_PRESETS[configState.surfacePreset]?.tokens;
+        const tokens = {
+          ...(base || {}),
+          ...(configState.radius !== '0.75rem' ? { radius: configState.radius } : {}),
+        };
+        return Object.keys(tokens).length ? tokens : null;
+      }
+
+      function mountInlineViewer() {
+        if (inlineViewer) inlineViewer.destroy();
+        inlineViewer = new LinkedArtViewer('#inline-viewer', {
+          data: currentPayload,
+          url: currentPayload.id || '',
+          theme: configState.theme,
+          accent: configState.accent,
+          layout: configState.layout,
+          themeTokens: buildActiveTokens(),
+          logo: configState.showLogo ? DEMO_LOGO : null,
+          showUrlInput: configState.showUrlInput,
+          height: configState.height,
         });
       }
 
-      init();
+      function syncShadowViewer() {
+        shadowEl.setAttribute('theme', configState.theme);
+        shadowEl.setAttribute('accent', configState.accent);
+        shadowEl.setAttribute('layout', configState.layout);
+        shadowEl.setAttribute('height', configState.height);
+        shadowEl.setAttribute('radius', configState.radius);
+        shadowEl.setAttribute('show-url-input', String(configState.showUrlInput));
+        if (configState.showLogo) {
+          shadowEl.setAttribute('logo-src', DEMO_LOGO.src);
+          shadowEl.setAttribute('logo-alt', DEMO_LOGO.alt);
+          shadowEl.setAttribute('logo-href', DEMO_LOGO.href);
+          shadowEl.setAttribute('logo-width', String(DEMO_LOGO.width));
+          shadowEl.setAttribute('logo-height', String(DEMO_LOGO.height));
+        } else {
+          shadowEl.removeAttribute('logo-src');
+          shadowEl.logo = null;
+        }
+        shadowEl.themeTokens = buildActiveTokens();
+        shadowEl.data = currentPayload;
+      }
+
+      function generateCodeSnippet() {
+        const url = currentPayload.id || 'https://data.getty.edu/museum/collection/object/cbeb7d35-e11e-426c-b48d-f028a7c3e056';
+        const tokens = buildActiveTokens();
+        const tab = configState.codeTab;
+
+        if (tab === 'js') {
+          const lines = [
+            `import { LinkedArtViewer } from '@micropasts/linked-art-viewer';`,
+            `import '@micropasts/linked-art-viewer/style.css';`,
+            ``,
+            `const viewer = new LinkedArtViewer('#viewer', {`,
+            `  url: '${url}',`,
+            `  theme: '${configState.theme}',`,
+            `  accent: '${configState.accent}',`,
+            `  layout: '${configState.layout}',`,
+            `  showUrlInput: ${configState.showUrlInput},`,
+          ];
+          if (configState.modal) {
+            lines.push(`  modal: true,`);
+            lines.push(`  buttonText: 'View Linked Art JSON-LD',`);
+          } else {
+            lines.push(`  height: '${configState.height}',`);
+          }
+          if (configState.showLogo) {
+            lines.push(`  logo: { src: './micropasts-logo.webp', alt: 'MicroPasts', href: 'https://micropasts.org/', width: 32, height: 32 },`);
+          }
+          if (tokens) {
+            lines.push(`  themeTokens: ${JSON.stringify(tokens, null, 2).replace(/\n/g, '\n  ')},`);
+          }
+          lines.push(`});`);
+          return lines.join('\n');
+        }
+
+        if (tab === 'wc') {
+          const attrs = [
+            `  url="${url}"`,
+            `  theme="${configState.theme}"`,
+            `  accent="${configState.accent}"`,
+            `  layout="${configState.layout}"`,
+            `  show-url-input="${configState.showUrlInput}"`,
+          ];
+          if (configState.modal) {
+            attrs.push(`  modal`);
+            attrs.push(`  button-text="View Linked Art JSON-LD"`);
+          } else {
+            attrs.push(`  height="${configState.height}"`);
+          }
+          if (configState.radius !== '0.75rem') {
+            attrs.push(`  radius="${configState.radius}"`);
+          }
+          if (configState.showLogo) {
+            attrs.push(`  logo-src="./micropasts-logo.webp"`);
+            attrs.push(`  logo-alt="MicroPasts"`);
+            attrs.push(`  logo-href="https://micropasts.org/"`);
+            attrs.push(`  logo-width="32"`);
+            attrs.push(`  logo-height="32"`);
+          }
+          if (tokens) {
+            const surfaceOnly = { ...tokens };
+            delete surfaceOnly.radius;
+            if (Object.keys(surfaceOnly).length) {
+              attrs.push(`  theme-tokens='${JSON.stringify(surfaceOnly)}'`);
+            }
+          }
+          return [
+            `<script type="module">`,
+            `  import '@micropasts/linked-art-viewer/web-component';`,
+            `<\/script>`,
+            ``,
+            `<linked-art-viewer`,
+            ...attrs,
+            `></linked-art-viewer>`,
+          ].join('\n');
+        }
+
+        if (tab === 'react') {
+          const opts = [
+            `      url: '${url}',`,
+            `      theme: '${configState.theme}',`,
+            `      accent: '${configState.accent}',`,
+            `      layout: '${configState.layout}',`,
+            `      showUrlInput: ${configState.showUrlInput},`,
+            configState.modal ? `      modal: true,` : `      height: '${configState.height}',`,
+          ];
+          if (configState.showLogo) {
+            opts.push(`      logo: { src: './micropasts-logo.webp', alt: 'MicroPasts', width: 32, height: 32 },`);
+          }
+          if (tokens) {
+            opts.push(`      themeTokens: ${JSON.stringify(tokens)},`);
+          }
+          return [
+            `import { useEffect, useRef } from 'react';`,
+            `import { LinkedArtViewer } from '@micropasts/linked-art-viewer';`,
+            `import '@micropasts/linked-art-viewer/style.css';`,
+            ``,
+            `export function LinkedArtPanel() {`,
+            `  const ref = useRef(null);`,
+            ``,
+            `  useEffect(() => {`,
+            `    if (!ref.current) return;`,
+            `    const viewer = new LinkedArtViewer(ref.current, {`,
+            ...opts,
+            `    });`,
+            `    return () => viewer.destroy();`,
+            `  }, []);`,
+            ``,
+            `  return <div ref={ref} />;`,
+            `}`,
+          ].join('\n');
+        }
+
+        if (tab === 'vue') {
+          const opts = [
+            `    url: '${url}',`,
+            `    theme: '${configState.theme}',`,
+            `    accent: '${configState.accent}',`,
+            `    layout: '${configState.layout}',`,
+            `    showUrlInput: ${configState.showUrlInput},`,
+            configState.modal ? `    modal: true,` : `    height: '${configState.height}',`,
+          ];
+          if (configState.showLogo) {
+            opts.push(`    logo: { src: './micropasts-logo.webp', alt: 'MicroPasts', width: 32, height: 32 },`);
+          }
+          if (tokens) {
+            opts.push(`    themeTokens: ${JSON.stringify(tokens)},`);
+          }
+          return [
+            `<script setup>`,
+            `import { onMounted, onUnmounted, ref } from 'vue';`,
+            `import { LinkedArtViewer } from '@micropasts/linked-art-viewer';`,
+            `import '@micropasts/linked-art-viewer/style.css';`,
+            ``,
+            `const container = ref(null);`,
+            `let viewer = null;`,
+            ``,
+            `onMounted(() => {`,
+            `  viewer = new LinkedArtViewer(container.value, {`,
+            ...opts,
+            `  });`,
+            `});`,
+            ``,
+            `onUnmounted(() => viewer?.destroy());`,
+            `<\/script>`,
+            ``,
+            `<template><div ref="container" /></template>`,
+          ].join('\n');
+        }
+
+        // CSS Tokens tab
+        const cssLines = [
+          `/* Scope to <linked-art-viewer> (Shadow DOM) or a Light DOM container */`,
+          `linked-art-viewer,`,
+          `.my-viewer-host .lav-root {`,
+          `  --lav-radius: ${configState.radius};`,
+        ];
+        if (tokens?.surfaceBg) cssLines.push(`  --lav-surface: ${tokens.surfaceBg};`);
+        if (tokens?.panelBg) cssLines.push(`  --lav-panel: ${tokens.panelBg};`);
+        if (tokens?.borderColor) cssLines.push(`  --lav-border: ${tokens.borderColor};`);
+        if (tokens?.graphBg) cssLines.push(`  --lav-graph-bg: ${tokens.graphBg};`);
+        if (tokens?.edgeColor) cssLines.push(`  --lav-edge-color: ${tokens.edgeColor};`);
+        if (tokens?.edgeLabelColor) cssLines.push(`  --lav-edge-label: ${tokens.edgeLabelColor};`);
+        if (tokens?.nodeLabelColor) cssLines.push(`  --lav-node-label: ${tokens.nodeLabelColor};`);
+        if (tokens?.nodeTypeColor) cssLines.push(`  --lav-node-type: ${tokens.nodeTypeColor};`);
+        cssLines.push(`  --lav-node-HumanMadeObject: #f59e0b;`);
+        cssLines.push(`  --lav-node-Place: #10b981;`);
+        cssLines.push(`}`);
+        return cssLines.join('\n');
+      }
+
+      function renderCodeOutput() {
+        document.getElementById('generated-code-output').textContent = generateCodeSnippet();
+      }
+
+      function applyAll(remountInline = false) {
+        if (remountInline || !inlineViewer) {
+          mountInlineViewer();
+        } else {
+          inlineViewer.setTheme(configState.theme);
+          inlineViewer.setAccent(configState.accent);
+          inlineViewer.setLayout(configState.layout);
+          inlineViewer.setThemeTokens(buildActiveTokens());
+          inlineViewer.setLogo(configState.showLogo ? DEMO_LOGO : null);
+        }
+        syncShadowViewer();
+        renderCodeOutput();
+      }
+
+      // Initial render
+      applyAll(true);
+
+      shadowEl.addEventListener('lav-select', (event) => {
+        const node = event.detail;
+        statusEl.textContent = node
+          ? `lav-select: ${node.type} — ${node.label}`
+          : 'lav-select: (cleared)';
+      });
+
+      function loadPayloadIntoAll(payload) {
+        currentPayload = payload;
+        inlineViewer.setData(payload);
+        shadowEl.setData(payload);
+        modalViewer.setData(payload);
+        renderCodeOutput();
+      }
+
+      // Controls wiring
+      document.getElementById('preset-select').addEventListener('change', (e) => {
+        const chosen = PRESETS[e.target.value];
+        if (chosen) {
+          configState.preset = e.target.value;
+          loadPayloadIntoAll(chosen);
+        }
+      });
+
+      document.getElementById('cfg-theme').addEventListener('change', (e) => {
+        configState.theme = e.target.value;
+        applyAll(false);
+      });
+
+      document.getElementById('cfg-layout').addEventListener('change', (e) => {
+        configState.layout = e.target.value;
+        applyAll(false);
+      });
+
+      const accentSelect = document.getElementById('accent-select');
+      const customColorInput = document.getElementById('accent-custom-color');
+      accentSelect.addEventListener('change', (e) => {
+        const isCustom = e.target.value === 'custom';
+        customColorInput.classList.toggle('hidden', !isCustom);
+        configState.accent = isCustom ? customColorInput.value : e.target.value;
+        applyAll(false);
+      });
+      customColorInput.addEventListener('input', (e) => {
+        configState.accent = e.target.value;
+        applyAll(false);
+      });
+
+      document.getElementById('surface-preset').addEventListener('change', (e) => {
+        configState.surfacePreset = e.target.value;
+        const preset = SURFACE_PRESETS[e.target.value];
+        if (preset?.theme) {
+          configState.theme = preset.theme;
+          document.getElementById('cfg-theme').value = preset.theme;
+        }
+        applyAll(false);
+      });
+
+      document.getElementById('cfg-height').addEventListener('change', (e) => {
+        configState.height = e.target.value;
+        applyAll(true);
+      });
+
+      document.getElementById('cfg-radius').addEventListener('change', (e) => {
+        configState.radius = e.target.value;
+        applyAll(false);
+      });
+
+      document.getElementById('cfg-show-url').addEventListener('change', (e) => {
+        configState.showUrlInput = e.target.checked;
+        applyAll(true);
+      });
+
+      document.getElementById('cfg-show-logo').addEventListener('change', (e) => {
+        configState.showLogo = e.target.checked;
+        applyAll(false);
+      });
+
+      document.getElementById('cfg-modal-code').addEventListener('change', (e) => {
+        configState.modal = e.target.checked;
+        renderCodeOutput();
+      });
+
+      // Code tabs
+      document.querySelectorAll('[data-code-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          configState.codeTab = btn.dataset.codeTab;
+          document.querySelectorAll('[data-code-tab]').forEach((b) => {
+            const active = b.dataset.codeTab === configState.codeTab;
+            b.className = active
+              ? 'px-2.5 py-1 rounded font-semibold bg-indigo-600 text-white transition'
+              : 'px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition';
+          });
+          renderCodeOutput();
+        });
+      });
+
+      // Copy code button
+      const copyCodeBtn = document.getElementById('copy-generated-code');
+      copyCodeBtn.addEventListener('click', async () => {
+        const text = document.getElementById('generated-code-output').textContent;
+        if (!text || !navigator.clipboard) return;
+        await navigator.clipboard.writeText(text);
+        copyCodeBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyCodeBtn.textContent = 'Copy Code';
+        }, 1800);
+      });
+
+      // File upload loader
+      document.getElementById('upload-json-file').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          loadPayloadIntoAll(parsed);
+          statusEl.textContent = `Loaded file: ${file.name}`;
+        } catch (err) {
+          statusEl.textContent = `Invalid JSON file: ${err.message}`;
+        }
+        e.target.value = '';
+      });
+
+      // Paste JSON drawer
+      const pasteDrawer = document.getElementById('paste-json-drawer');
+      const pasteInput = document.getElementById('paste-json-input');
+      const pasteError = document.getElementById('paste-json-error');
+
+      document.getElementById('toggle-paste-json').addEventListener('click', () => {
+        pasteDrawer.classList.toggle('hidden');
+        pasteError.textContent = '';
+      });
+      document.getElementById('cancel-paste-json').addEventListener('click', () => {
+        pasteDrawer.classList.add('hidden');
+      });
+      document.getElementById('apply-paste-json').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(pasteInput.value);
+          loadPayloadIntoAll(parsed);
+          pasteDrawer.classList.add('hidden');
+          pasteError.textContent = '';
+          statusEl.textContent = 'Loaded pasted JSON-LD object';
+        } catch (err) {
+          pasteError.textContent = `Invalid JSON: ${err.message}`;
+        }
+      });
     </script>
   </body>
 </html>

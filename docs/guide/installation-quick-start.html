@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Installation &amp; Quick Start — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="Install the package via npm:" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html" aria-current="page">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>Installation &amp; Quick Start</h1>
+        
+        <p>Install the package via npm:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy bash code snippet">Copy</button></div><pre tabindex="0"><code class="language-bash">npm install @micropasts/linked-art-viewer</code></pre></div>
+<h3 id="standard-javascript-import">Standard JavaScript Import<a class="heading-anchor" href="#standard-javascript-import" aria-label="Link to Standard JavaScript Import">#</a></h3>
+<p>Import both the <code>LinkedArtViewer</code> class and its bundled stylesheet:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">import { LinkedArtViewer } from &#39;@micropasts/linked-art-viewer&#39;;
+import &#39;@micropasts/linked-art-viewer/style.css&#39;;
+
+// Initialize an inline viewer from a Linked Art endpoint URL
+const viewer = new LinkedArtViewer(&#39;#viewer&#39;, {
+  url: &#39;https://data.getty.edu/museum/collection/object/cbeb7d35-e11e-426c-b48d-f028a7c3e056&#39;,
+  theme: &#39;dark&#39;,
+  accent: &#39;indigo&#39;,
+  showUrlInput: true,
+  height: &#39;680px&#39;,
+});</code></pre></div>
+<p>Ensure your HTML contains the target mount element:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy html code snippet">Copy</button></div><pre tabindex="0"><code class="language-html">&lt;div id=&quot;viewer&quot;&gt;&lt;/div&gt;</code></pre></div>
+<h3 id="zero-css-web-component-quick-start">Zero-CSS Web Component Quick Start<a class="heading-anchor" href="#zero-css-web-component-quick-start" aria-label="Link to Zero-CSS Web Component Quick Start">#</a></h3>
+<p>If you want complete style isolation inside Shadow DOM without importing a global stylesheet:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">import &#39;@micropasts/linked-art-viewer/web-component&#39;;</code></pre></div>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy html code snippet">Copy</button></div><pre tabindex="0"><code class="language-html">&lt;linked-art-viewer
+  url=&quot;https://data.getty.edu/museum/collection/object/cbeb7d35-e11e-426c-b48d-f028a7c3e056&quot;
+  theme=&quot;dark&quot;
+  accent=&quot;emerald&quot;
+  height=&quot;640px&quot;
+&gt;&lt;/linked-art-viewer&gt;</code></pre></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./index.html"><span class="pager-dir">← Previous</span><span class="pager-title">Overview &amp; Features</span></a><a class="pager-link next" href="./usage-patterns.html"><span class="pager-dir">Next →</span><span class="pager-title">Usage Patterns</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-3"><a href="#standard-javascript-import">Standard JavaScript Import</a></li><li class="toc-item depth-3"><a href="#zero-css-web-component-quick-start">Zero-CSS Web Component Quick Start</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

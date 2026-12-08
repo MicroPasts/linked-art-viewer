@@ -22,21 +22,32 @@
   "type": "module",
   "main": "./dist/linked-art-viewer.umd.cjs",
   "module": "./dist/linked-art-viewer.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/linked-art-viewer.js",
       "require": "./dist/linked-art-viewer.umd.cjs"
     },
-    "./style.css": "./dist/linked-art-viewer.css"
+    "./style.css": "./dist/linked-art-viewer.css",
+    "./web-component": {
+      "types": "./dist/web-component.d.ts",
+      "import": "./dist/web-component.js"
+    }
   },
   "files": [
     "dist",
+    "readme.md",
     "LICENSE.md"
   ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "build:docs": "vite build --mode docs"
+    "build": "vite build && vite build --config vite.web-component.config.js",
+    "docs:sync": "node scripts/build-docs-pages.mjs",
+    "build:docs": "vite build --mode docs && node scripts/build-docs-pages.mjs && touch docs/.nojekyll",
+    "preview": "vite preview",
+    "preview:docs": "vite preview --outDir docs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "d3": "^7.9.0",

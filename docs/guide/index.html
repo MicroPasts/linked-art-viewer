@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linked Art Viewer (@micropasts/linked-art-viewer) — Documentation</title>
+    <meta name="description" content="A standalone, framework-agnostic network graph, collapsible tree, JSON, and RDF N-Quads viewer for Linked Art JSON-LD cultural heritage records." />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html" aria-current="page">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Documentation</div>
+        <h1>Linked Art Viewer (@micropasts/linked-art-viewer)</h1>
+        <div class="section-cards" aria-label="Documentation sections"><a class="section-card" href="./installation-quick-start.html"><span class="section-card-title">Installation &amp; Quick Start</span><span class="section-card-desc">Install the package via npm:</span></a><a class="section-card" href="./usage-patterns.html"><span class="section-card-title">Usage Patterns</span><span class="section-card-desc">Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():</span></a><a class="section-card" href="./shadow-dom-web-component.html"><span class="section-card-title">Shadow DOM Web Component</span><span class="section-card-desc">The @micropasts/linked-art-viewer/web-component entry registers a &lt;linked-art-viewer&gt; Custom Element backed by an open Shadow DOM root. All compiled Tailwind v4 styles are inlined </span></a><a class="section-card" href="./css-theming-design-tokens.html"><span class="section-card-title">CSS Theming &amp; Design Tokens</span><span class="section-card-desc">Both LinkedArtViewer and &lt;linked-art-viewer&gt; support scoped CSS theming without affecting the host document.</span></a><a class="section-card" href="./configuration-options-api.html"><span class="section-card-title">Configuration Options &amp; API</span><span class="section-card-desc">Pass these options as the second argument to new LinkedArtViewer(target, options):</span></a><a class="section-card" href="./visual-indicators-node-legend.html"><span class="section-card-title">Visual Indicators &amp; Node Legend</span><span class="section-card-desc">In Graph mode, click Legend &amp; Filters in the graph bar to open the slide-over Legend Drawer (part=&quot;legend-drawer&quot;), which displays live entity counts for the active record, interac</span></a><a class="section-card" href="./development-building.html"><span class="section-card-title">Development &amp; Building</span><span class="section-card-desc">Development &amp; Building</span></a><a class="section-card" href="./license.html"><span class="section-card-title">License</span><span class="section-card-desc">This project is licensed under the Mozilla Public License Version 2.0 (MPL-2.0) — see the LICENSE.md file for details.</span></a></div>
+        <p>A standalone, framework-agnostic network graph, collapsible tree, JSON, and RDF N-Quads viewer for <a href="https://linked.art/" target="_blank" rel="noreferrer">Linked Art</a> JSON-LD cultural heritage records.</p>
+<p>Built with D3.js, <code>jsonld.js</code>, and bundled Tailwind CSS v4—requiring zero runtime CDN dependencies or host-framework CSS setup. Available both as a standard JavaScript class and as an encapsulated <strong>Shadow DOM Web Component</strong> (<code>&lt;linked-art-viewer&gt;</code>) with full CSS custom property theming.</p>
+<ul><li><strong>Live Demo:</strong> <a href="../index.html">micropasts.github.io/linked-art-viewer</a></li><li><strong>Documentation Guide:</strong> <a href="../guide/">micropasts.github.io/linked-art-viewer/guide/</a></li><li><strong>Repository:</strong> <a href="https://github.com/micropasts/linked-art-viewer" target="_blank" rel="noreferrer">github.com/micropasts/linked-art-viewer</a></li></ul>
+<figure class="doc-figure"><img src="../images/screenshot.jpg" alt="A screenshot of the linked art viewer in action" loading="lazy" /><figcaption>A screenshot of the linked art viewer in action</figcaption></figure>
+<h2 id="features">Features<a class="heading-anchor" href="#features" aria-label="Link to Features">#</a></h2>
+<ul><li><strong>Five Synchronized Inspection Views:</strong><ul><li><strong>Interactive Network Graph:</strong> Force-directed and Radial Tree D3 layouts with pan, zoom, node dragging, interactive legend class filtering, live node search, keyboard navigation, SVG/PNG export, and semantic color coding across CIDOC-CRM / Linked Art classes (<code>HumanMadeObject</code>, <code>Production</code>, <code>Activity</code>, <code>Person</code>, <code>Group</code>, <code>Place</code>, <code>TimeSpan</code>, <code>Type</code>, <code>Material</code>, <code>Dimension</code>, <code>LinguisticObject</code>, <code>VisualItem</code>, <code>InformationObject</code>, and <code>Set</code>).</li><li><strong>Rich Node Inspector Drawer:</strong> Click or press <code>Enter</code> on any node to view its Linked Data URI (with one-click <strong>Expand URI</strong> dereferencing to merge linked subgraphs), Attribution Provenance (<code>AttributeAssignment</code>), IIIF Presentation manifests, WKT geographic coordinates (with direct OpenStreetMap links), temporal spans, actors, places, inscriptions, measurements, and visual depictions.</li><li><strong>Collapsible JSON Tree:</strong> Interactive syntax-highlighted tree with Expand All / Collapse All controls and inline entity type/label badges.</li><li><strong>Raw JSON, RDF N-Quads &amp; RDF Turtle (<code>.ttl</code>):</strong> Formatted JSON-LD source view and live client-side RDF N-Quads &amp; subject-grouped Turtle serialization with an offline-capable bundled Linked Art <code>@context</code>, prefix shortening (<code>crm:</code>, <code>aat:</code>, <code>la:</code>, <code>nomisma:</code>, <code>rdf:</code>, <code>rdfs:</code>), one-click copy, and <code>.jsonld</code> / <code>.nq</code> / <code>.ttl</code> downloads.</li></ul></li><li><strong>Shadow DOM Web Component (<code>&lt;linked-art-viewer&gt;</code>):</strong> Drop-in custom element with encapsulated Tailwind v4 CSS, zero style leakage to or from the host page, reactive HTML attributes, CSS <code>::part()</code> hooks, TypeScript declarations, and bubbling <code>CustomEvent</code>s.</li><li><strong>CSS Theming &amp; Design Tokens:</strong> Scoped light/dark mode, 8 built-in accent presets (<code>indigo</code>, <code>emerald</code>, <code>amber</code>, <code>rose</code>, <code>sky</code>, <code>violet</code>, <code>teal</code>, <code>slate</code>), arbitrary hex/CSS accent colors, <code>--lav-*</code> CSS custom properties, D3 graph canvas/node color overrides, and <code>customCss</code> injection.</li><li><strong>Flexible Data Input:</strong> Load Linked Art JSON-LD directly from a remote/local endpoint URL, via the built-in interactive URL bar, or programmatically from a JavaScript object or JSON string.</li><li><strong>Inline &amp; Modal Modes:</strong> Embed directly into a page container or render as a compact trigger button that opens a full-screen modal dialog.</li></ul>
+<hr />
+        <nav class="pager" aria-label="Pagination"><a class="pager-link next" href="./installation-quick-start.html"><span class="pager-dir">Next →</span><span class="pager-title">Installation &amp; Quick Start</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#features">Features</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

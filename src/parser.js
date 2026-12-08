@@ -4,29 +4,80 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 export const NODE_COLORS = {
+  // Objects & Collections
   HumanMadeObject: '#f59e0b',
+  Set: '#eab308',
+  Collection: '#d97706',
+  PhysicalThing: '#f59e0b',
+  PhysicalFeature: '#fbbf24',
+
+  // Events, Activities & Provenance
   Production: '#a855f7',
-  Encounter: '#9333ea',
-  Activity: '#8b5cf6',
-  Event: '#7c3aed',
   Creation: '#9333ea',
   Modification: '#8b5cf6',
+  Destruction: '#7e22ce',
+  Activity: '#8b5cf6',
+  Event: '#7c3aed',
   Period: '#6d28d9',
+  Encounter: '#9333ea',
+  Move: '#a855f7',
+  Acquisition: '#7c3aed',
+  TransferOfCustody: '#8b5cf6',
+  TransferOfTitle: '#7c3aed',
+  Payment: '#9333ea',
+  AttributeAssignment: '#a855f7',
+  Formation: '#8b5cf6',
+  Dissolution: '#6d28d9',
+  Birth: '#a855f7',
+  Death: '#6d28d9',
+  Joining: '#8b5cf6',
+  Leaving: '#7c3aed',
+  BeginningOfExistence: '#a855f7',
+  EndOfExistence: '#6d28d9',
+  PartAddition: '#9333ea',
+  PartRemoval: '#7e22ce',
+  ProvenanceEntry: '#7c3aed',
+
+  // Temporal
   TimeSpan: '#818cf8',
+
+  // Actors
   Person: '#3b82f6',
   Group: '#0284c7',
+  Actor: '#2563eb',
+
+  // Geography
   Place: '#10b981',
+
+  // Concepts, Types & Languages
   Type: '#ec4899',
+  Language: '#f472b6',
+  Concept: '#db2777',
+
+  // Materials
   Material: '#fb923c',
+
+  // Measurements & Monetary
   Dimension: '#06b6d4',
   MeasurementUnit: '#22d3ee',
-  Identifier: '#8b5cf6',
-  Name: '#6366f1',
+  MonetaryAmount: '#0891b2',
+  Currency: '#0ea5e9',
+
+  // Texts, Appellations & Information
   LinguisticObject: '#14b8a6',
+  Identifier: '#6366f1',
+  Name: '#818cf8',
+  InformationObject: '#38bdf8',
+  PropositionalObject: '#0d9488',
+
+  // Visual & Digital
   VisualItem: '#f43f5e',
   DigitalObject: '#fb7185',
-  InformationObject: '#38bdf8',
-  Set: '#eab308',
+  DigitalService: '#e11d48',
+
+  // Rights & Phases
+  Right: '#ef4444',
+  Phase: '#f97316',
 };
 
 export function getNodeColor(type) {
@@ -38,11 +89,27 @@ export function isEventType(type) {
     'Event',
     'Activity',
     'Production',
+    'Creation',
+    'Modification',
+    'Destruction',
     'Encounter',
     'Move',
+    'Acquisition',
+    'TransferOfCustody',
     'TransferOfTitle',
-    'Modification',
-    'Creation',
+    'Payment',
+    'AttributeAssignment',
+    'Formation',
+    'Dissolution',
+    'Birth',
+    'Death',
+    'Joining',
+    'Leaving',
+    'BeginningOfExistence',
+    'EndOfExistence',
+    'PartAddition',
+    'PartRemoval',
+    'ProvenanceEntry',
     'Period',
   ].includes(type);
 }
@@ -236,7 +303,8 @@ export function parseLinkedArtGraph(root) {
 
         let childLabel = child._label;
         if (!childLabel && child.content) {
-          childLabel = child.content.length > 25 ? child.content.substring(0, 22) + '...' : child.content;
+          const plainContent = String(child.content).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+          childLabel = plainContent.length > 25 ? plainContent.substring(0, 22) + '...' : plainContent;
         }
         if (!childLabel && child.value) childLabel = String(child.value);
         if (!childLabel && timeSpan?.label) childLabel = timeSpan.label;
@@ -272,6 +340,25 @@ export function parseLinkedArtGraph(root) {
     }
   };
 
+  if (Array.isArray(root?.['@graph']) && !root.type) {
+    const graphItems = root['@graph'].filter((item) => item && typeof item === 'object');
+    if (graphItems.length === 1) {
+      return parseLinkedArtGraph(graphItems[0]);
+    }
+    const synthRootId = root.id || 'linked_art_graph';
+    addOrUpdateNode(synthRootId, 'Set', root._label || 'Linked Art Graph');
+    graphItems.forEach((item, idx) => {
+      const itemId = item.id || `graph_item_${idx}`;
+      addOrUpdateNode(itemId, item.type || 'Resource', item._label || itemId, item.content || null, item.value || null, item.defined_by || null, null, {
+        imageUrl: extractImageUrl(item),
+        timeSpan: extractTimeSpan(item),
+      });
+      links.push({ source: synthRootId, target: itemId, label: 'member' });
+      traverse(item, itemId);
+    });
+    return { nodes, links };
+  }
+
   const rootId = root.id || 'root_object';
   const rootType = root.type || 'HumanMadeObject';
   const rootLabel = root._label || 'Object';
@@ -283,4 +370,88 @@ export function parseLinkedArtGraph(root) {
 
   traverse(root, rootId);
   return { nodes, links };
+}
+
+/**
+ * Merges a newly fetched Linked Art payload into an existing `{ nodes, links }` graph,
+ * preserving existing node positions and deduplicating nodes and edges.
+ */
+export function mergeLinkedArtSubgraph(existingGraph, expandedPayload, anchorNodeId = null) {
+  const nextGraph = parseLinkedArtGraph(expandedPayload);
+  const nodeMap = new Map();
+
+  for (const n of existingGraph.nodes) {
+    nodeMap.set(n.id, n);
+  }
+
+  let addedNodes = 0;
+  for (const incoming of nextGraph.nodes) {
+    if (nodeMap.has(incoming.id)) {
+      const existing = nodeMap.get(incoming.id);
+      if (!existing.defined_by && incoming.defined_by) existing.defined_by = incoming.defined_by;
+      if (!existing.content && incoming.content) existing.content = incoming.content;
+      if (!existing.value && incoming.value) existing.value = incoming.value;
+      if (!existing.assignmentProvenance && incoming.assignmentProvenance) {
+        existing.assignmentProvenance = incoming.assignmentProvenance;
+      }
+      if (!existing.imageUrl && incoming.imageUrl) existing.imageUrl = incoming.imageUrl;
+      if (!existing.isIiif && incoming.isIiif) existing.isIiif = incoming.isIiif;
+      if (!existing.manifestUrl && incoming.manifestUrl) existing.manifestUrl = incoming.manifestUrl;
+      if (!existing.timeSpan && incoming.timeSpan) existing.timeSpan = incoming.timeSpan;
+      if (incoming.actors?.length) {
+        existing.actors = Array.from(new Set([...(existing.actors || []), ...incoming.actors]));
+      }
+      if (incoming.places?.length) {
+        existing.places = Array.from(new Set([...(existing.places || []), ...incoming.places]));
+      }
+    } else {
+      nodeMap.set(incoming.id, incoming);
+      addedNodes++;
+    }
+  }
+
+  const edgeKey = (l) => {
+    const s = typeof l.source === 'object' ? l.source.id : l.source;
+    const t = typeof l.target === 'object' ? l.target.id : l.target;
+    return `${s}::${l.label}::${t}`;
+  };
+
+  const mergedLinks = [];
+  const seenEdges = new Set();
+
+  for (const l of existingGraph.links) {
+    const s = typeof l.source === 'object' ? l.source.id : l.source;
+    const t = typeof l.target === 'object' ? l.target.id : l.target;
+    const clean = { source: s, target: t, label: l.label };
+    const k = edgeKey(clean);
+    if (!seenEdges.has(k)) {
+      seenEdges.add(k);
+      mergedLinks.push(clean);
+    }
+  }
+
+  for (const l of nextGraph.links) {
+    const k = edgeKey(l);
+    if (!seenEdges.has(k)) {
+      seenEdges.add(k);
+      mergedLinks.push({ source: l.source, target: l.target, label: l.label });
+    }
+  }
+
+  // If the expanded payload has a different root ID than the anchor node, connect them
+  const incomingRootId = nextGraph.nodes[0]?.id;
+  if (anchorNodeId && incomingRootId && anchorNodeId !== incomingRootId && nodeMap.has(anchorNodeId)) {
+    const bridge = { source: anchorNodeId, target: incomingRootId, label: 'dereferenced' };
+    const k = edgeKey(bridge);
+    if (!seenEdges.has(k)) {
+      seenEdges.add(k);
+      mergedLinks.push(bridge);
+    }
+  }
+
+  return {
+    nodes: Array.from(nodeMap.values()),
+    links: mergedLinks,
+    addedNodes,
+  };
 }

@@ -2,12 +2,213 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
- export function escapeHtml(str) {
+export function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const ALLOWED_HTML_TAGS = new Set([
+  'a',
+  'abbr',
+  'b',
+  'blockquote',
+  'br',
+  'cite',
+  'code',
+  'dd',
+  'del',
+  'dl',
+  'dt',
+  'em',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'hr',
+  'i',
+  'ins',
+  'li',
+  'mark',
+  'ol',
+  'p',
+  'pre',
+  'q',
+  's',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+  'u',
+  'ul',
+]);
+
+const DROP_CONTENT_TAGS = new Set([
+  'script',
+  'style',
+  'iframe',
+  'object',
+  'embed',
+  'applet',
+  'svg',
+  'math',
+  'template',
+  'noscript',
+  'form',
+  'input',
+  'button',
+  'textarea',
+  'select',
+  'option',
+  'meta',
+  'link',
+  'base',
+  'head',
+  'title',
+]);
+
+const VOID_HTML_TAGS = new Set(['br', 'hr']);
+
+/**
+ * Validates that a URL uses an explicit safe protocol (`http:`, `https:`, or `mailto:`).
+ * Rejects `javascript:`, `data:`, `vbscript:`, and control-character obfuscation.
+ */
+export function sanitizeUrl(rawUrl, allowMailto = true) {
+  if (typeof rawUrl !== 'string') return null;
+  // Strip ASCII control characters and surrounding whitespace that browsers ignore in URL schemes
+  const cleaned = rawUrl.replace(/[\u0000-\u001F\u007F]+/g, '').trim();
+  if (!cleaned) return null;
+
+  try {
+    const parsed = new URL(cleaned);
+    const allowedProtocols = allowMailto ? ['http:', 'https:', 'mailto:'] : ['http:', 'https:'];
+    if (allowedProtocols.includes(parsed.protocol.toLowerCase())) {
+      return cleaned;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sanitizes untrusted HTML strings from Linked Art / IIIF manifests using a strict
+ * tag, attribute, and URL-protocol allowlist so safe formatting renders in node
+ * inspector popups while blocking XSS vectors.
+ */
+export function sanitizeHtml(input) {
+  if (input === null || input === undefined) return '';
+  const raw = String(input);
+  if (!raw.includes('<')) return escapeHtml(raw);
+
+  // Browser path: parse inside an inert <template> (never executes scripts or fetches resources)
+  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = raw;
+
+    const serializeNode = (node) => {
+      if (node.nodeType === 3) {
+        return escapeHtml(node.nodeValue || '');
+      }
+      if (node.nodeType !== 1) {
+        return '';
+      }
+
+      const tag = node.tagName.toLowerCase();
+      if (DROP_CONTENT_TAGS.has(tag)) {
+        return '';
+      }
+
+      const childrenHtml = Array.from(node.childNodes).map(serializeNode).join('');
+
+      if (!ALLOWED_HTML_TAGS.has(tag)) {
+        return childrenHtml;
+      }
+
+      if (VOID_HTML_TAGS.has(tag)) {
+        return `<${tag}>`;
+      }
+
+      const attrs = [];
+      if (tag === 'a') {
+        const safeHref = sanitizeUrl(node.getAttribute('href'), true);
+        if (safeHref) {
+          attrs.push(`href="${escapeHtml(safeHref)}"`);
+          attrs.push('target="_blank"');
+          attrs.push('rel="noopener noreferrer"');
+        }
+      }
+
+      const title = node.getAttribute('title');
+      if (title) attrs.push(`title="${escapeHtml(title)}"`);
+
+      const lang = node.getAttribute('lang');
+      if (lang && /^[a-zA-Z0-9-]{1,32}$/.test(lang.trim())) {
+        attrs.push(`lang="${escapeHtml(lang.trim())}"`);
+      }
+
+      const dir = node.getAttribute('dir');
+      if (dir && ['ltr', 'rtl', 'auto'].includes(dir.trim().toLowerCase())) {
+        attrs.push(`dir="${dir.trim().toLowerCase()}"`);
+      }
+
+      const attrStr = attrs.length ? ' ' + attrs.join(' ') : '';
+      return `<${tag}${attrStr}>${childrenHtml}</${tag}>`;
+    };
+
+    return Array.from(tpl.content.childNodes).map(serializeNode).join('');
+  }
+
+  // Non-DOM fallback (e.g. Node SSR / unit tests): strip dangerous blocks & comments, then allowlist tags
+  let work = raw.replace(/<!--[\s\S]*?-->/g, '');
+  for (const dangerous of DROP_CONTENT_TAGS) {
+    const blockRe = new RegExp(`<${dangerous}\\b[^>]*>[\\s\\S]*?<\\/${dangerous}\\s*>`, 'gi');
+    const selfRe = new RegExp(`<${dangerous}\\b[^>]*\\/?>`, 'gi');
+    work = work.replace(blockRe, '').replace(selfRe, '');
+  }
+
+  const parts = work.split(/(<[^>]+>)/g);
+  return parts
+    .map((part) => {
+      if (!part.startsWith('<') || !part.endsWith('>')) {
+        return escapeHtml(part);
+      }
+      const closeMatch = part.match(/^<\/\s*([a-zA-Z0-9-]+)\s*>$/);
+      if (closeMatch) {
+        const tag = closeMatch[1].toLowerCase();
+        return ALLOWED_HTML_TAGS.has(tag) && !VOID_HTML_TAGS.has(tag) ? `</${tag}>` : '';
+      }
+      const openMatch = part.match(/^<\s*([a-zA-Z0-9-]+)(\s+[\s\S]*?)?\/?>$/);
+      if (!openMatch) return '';
+      const tag = openMatch[1].toLowerCase();
+      if (!ALLOWED_HTML_TAGS.has(tag)) return '';
+      if (VOID_HTML_TAGS.has(tag)) return `<${tag}>`;
+
+      const rawAttrs = openMatch[2] || '';
+      const attrs = [];
+      if (tag === 'a') {
+        const hrefMatch = rawAttrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+        const safeHref = sanitizeUrl(hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? '', true);
+        if (safeHref) {
+          attrs.push(`href="${escapeHtml(safeHref)}"`);
+          attrs.push('target="_blank"');
+          attrs.push('rel="noopener noreferrer"');
+        }
+      }
+      const titleMatch = rawAttrs.match(/\btitle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const titleVal = titleMatch?.[1] ?? titleMatch?.[2];
+      if (titleVal) attrs.push(`title="${escapeHtml(titleVal)}"`);
+
+      const attrStr = attrs.length ? ' ' + attrs.join(' ') : '';
+      return `<${tag}${attrStr}>`;
+    })
+    .join('');
 }
 
 export function renderTreeHtml(val, depth = 0) {
@@ -190,6 +391,66 @@ export function formatNQuads(text) {
       if (graph) result += ` ${formatTerm(graph)}`;
       result += ` <span class="text-slate-400 dark:text-slate-600 font-bold">.</span>`;
       return result;
+    })
+    .join('\n');
+}
+
+export function formatTurtle(text) {
+  if (!text) return '';
+
+  const tokenRegex =
+    /("(?:\\[\s\S]|[^"\\])*"(?:\^\^(?:<[^>]+>|[a-zA-Z][a-zA-Z0-9_-]*:[A-Za-z0-9_.-]+)|@[a-zA-Z-]+)?|<[^>]+>|_:[A-Za-z0-9_.-]+|\b[a-z][a-z0-9_-]*:[A-Za-z0-9_.-]+|\ba\b(?=\s))/g;
+
+  return text
+    .split('\n')
+    .map((line) => {
+      if (!line.trim()) return '';
+      if (line.trim().startsWith('#')) {
+        return `<span class="text-slate-400 dark:text-slate-500 italic">${escapeHtml(line)}</span>`;
+      }
+      if (line.startsWith('@prefix ')) {
+        const m = line.match(/^(@prefix)\s+([a-zA-Z0-9_-]+:)\s+(<[^>]+>)\s*\.$/);
+        if (m) {
+          return `<span class="text-purple-600 dark:text-purple-400 font-semibold">${escapeHtml(m[1])}</span> <span class="text-cyan-700 dark:text-cyan-400 font-semibold">${escapeHtml(m[2])}</span> <span class="text-sky-600 dark:text-sky-400">${escapeHtml(m[3])}</span> <span class="text-slate-400">.</span>`;
+        }
+      }
+
+      let out = '';
+      let lastIndex = 0;
+      tokenRegex.lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(line)) !== null) {
+        if (match.index > lastIndex) {
+          out += escapeHtml(line.slice(lastIndex, match.index));
+        }
+        const tok = match[0];
+
+        if (tok.startsWith('"')) {
+          out += `<span class="text-emerald-700 dark:text-emerald-400">${escapeHtml(tok)}</span>`;
+        } else if (tok.startsWith('<') && tok.endsWith('>')) {
+          out += `<span class="text-sky-600 dark:text-sky-400">${escapeHtml(tok)}</span>`;
+        } else if (tok.startsWith('_:')) {
+          out += `<span class="text-amber-600 dark:text-amber-300 font-bold">${escapeHtml(tok)}</span>`;
+        } else if (tok === 'a') {
+          out += '<span class="text-indigo-600 dark:text-indigo-400 font-bold">a</span>';
+        } else if (tok.includes(':')) {
+          const colonIdx = tok.indexOf(':');
+          const prefix = tok.slice(0, colonIdx + 1);
+          const local = tok.slice(colonIdx + 1);
+          out += `<span class="text-slate-400">${escapeHtml(prefix)}</span><span class="font-semibold text-cyan-700 dark:text-cyan-400">${escapeHtml(local)}</span>`;
+        } else {
+          out += escapeHtml(tok);
+        }
+
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < line.length) {
+        out += escapeHtml(line.slice(lastIndex));
+      }
+
+      return out;
     })
     .join('\n');
 }

@@ -1,0 +1,158 @@
+[
+  {
+    "title": "Overview & Features",
+    "pageTitle": "Linked Art Viewer (@micropasts/linked-art-viewer)",
+    "href": "./index.html",
+    "excerpt": "A standalone, framework-agnostic network graph, collapsible tree, JSON, and RDF N-Quads viewer for Linked Art JSON-LD cultural heritage records."
+  },
+  {
+    "title": "Features",
+    "pageTitle": "Overview & Features",
+    "href": "./index.html#features",
+    "excerpt": "A standalone, framework-agnostic network graph, collapsible tree, JSON, and RDF N-Quads viewer for Linked Art JSON-LD cultural heritage records."
+  },
+  {
+    "title": "Installation & Quick Start",
+    "pageTitle": "Installation & Quick Start",
+    "href": "./installation-quick-start.html",
+    "excerpt": "Install the package via npm:"
+  },
+  {
+    "title": "Standard JavaScript Import",
+    "pageTitle": "Installation & Quick Start",
+    "href": "./installation-quick-start.html#standard-javascript-import",
+    "excerpt": "Install the package via npm:"
+  },
+  {
+    "title": "Zero-CSS Web Component Quick Start",
+    "pageTitle": "Installation & Quick Start",
+    "href": "./installation-quick-start.html#zero-css-web-component-quick-start",
+    "excerpt": "Install the package via npm:"
+  },
+  {
+    "title": "Usage Patterns",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "1. Parse from a JavaScript Variable (Object or JSON String)",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html#1-parse-from-a-javascript-variable-object-or-json-string",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "2. Modal Trigger Mode",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html#2-modal-trigger-mode",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "3. Custom Fetch Headers & Authentication",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html#3-custom-fetch-headers-authentication",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "4. Framework Integration Examples",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html#4-framework-integration-examples",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "Vanilla HTML / UMD Script Tag",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html#vanilla-html-umd-script-tag",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "React",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html#react",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "Vue 3",
+    "pageTitle": "Usage Patterns",
+    "href": "./usage-patterns.html#vue-3",
+    "excerpt": "Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():"
+  },
+  {
+    "title": "Shadow DOM Web Component",
+    "pageTitle": "Shadow DOM Web Component",
+    "href": "./shadow-dom-web-component.html",
+    "excerpt": "The @micropasts/linked-art-viewer/web-component entry registers a <linked-art-viewer> Custom Element backed by an open Shadow DOM root. All compiled Tailwind v4 styles are inlined "
+  },
+  {
+    "title": "Importing & Registration",
+    "pageTitle": "Shadow DOM Web Component",
+    "href": "./shadow-dom-web-component.html#importing-registration",
+    "excerpt": "The @micropasts/linked-art-viewer/web-component entry registers a <linked-art-viewer> Custom Element backed by an open Shadow DOM root. All compiled Tailwind v4 styles are inlined "
+  },
+  {
+    "title": "HTML Attributes",
+    "pageTitle": "Shadow DOM Web Component",
+    "href": "./shadow-dom-web-component.html#html-attributes",
+    "excerpt": "The @micropasts/linked-art-viewer/web-component entry registers a <linked-art-viewer> Custom Element backed by an open Shadow DOM root. All compiled Tailwind v4 styles are inlined "
+  },
+  {
+    "title": "Events, Properties & Shadow Parts",
+    "pageTitle": "Shadow DOM Web Component",
+    "href": "./shadow-dom-web-component.html#events-properties-shadow-parts",
+    "excerpt": "The @micropasts/linked-art-viewer/web-component entry registers a <linked-art-viewer> Custom Element backed by an open Shadow DOM root. All compiled Tailwind v4 styles are inlined "
+  },
+  {
+    "title": "CSS Theming & Design Tokens",
+    "pageTitle": "CSS Theming & Design Tokens",
+    "href": "./css-theming-design-tokens.html",
+    "excerpt": "Both LinkedArtViewer and <linked-art-viewer> support scoped CSS theming without affecting the host document."
+  },
+  {
+    "title": "1. Built-in Accent Presets & Custom Colors",
+    "pageTitle": "CSS Theming & Design Tokens",
+    "href": "./css-theming-design-tokens.html#1-built-in-accent-presets-custom-colors",
+    "excerpt": "Both LinkedArtViewer and <linked-art-viewer> support scoped CSS theming without affecting the host document."
+  },
+  {
+    "title": "2. Fine-Grained Design Tokens (themeTokens)",
+    "pageTitle": "CSS Theming & Design Tokens",
+    "href": "./css-theming-design-tokens.html#2-fine-grained-design-tokens-themetokens",
+    "excerpt": "Both LinkedArtViewer and <linked-art-viewer> support scoped CSS theming without affecting the host document."
+  },
+  {
+    "title": "3. Pure CSS Custom Properties",
+    "pageTitle": "CSS Theming & Design Tokens",
+    "href": "./css-theming-design-tokens.html#3-pure-css-custom-properties",
+    "excerpt": "Both LinkedArtViewer and <linked-art-viewer> support scoped CSS theming without affecting the host document."
+  },
+  {
+    "title": "Configuration Options & API",
+    "pageTitle": "Configuration Options & API",
+    "href": "./configuration-options-api.html",
+    "excerpt": "Pass these options as the second argument to new LinkedArtViewer(target, options):"
+  },
+  {
+    "title": "Instance Methods",
+    "pageTitle": "Configuration Options & API",
+    "href": "./configuration-options-api.html#instance-methods",
+    "excerpt": "Pass these options as the second argument to new LinkedArtViewer(target, options):"
+  },
+  {
+    "title": "Visual Indicators & Node Legend",
+    "pageTitle": "Visual Indicators & Node Legend",
+    "href": "./visual-indicators-node-legend.html",
+    "excerpt": "In Graph mode, click Legend & Filters in the graph bar to open the slide-over Legend Drawer (part=\"legend-drawer\"), which displays live entity counts for the active record, interac"
+  },
+  {
+    "title": "Development & Building",
+    "pageTitle": "Development & Building",
+    "href": "./development-building.html",
+    "excerpt": "Development & Building"
+  },
+  {
+    "title": "License",
+    "pageTitle": "License",
+    "href": "./license.html",
+    "excerpt": "This project is licensed under the Mozilla Public License Version 2.0 (MPL-2.0) — see the LICENSE.md file for details."
+  }
+]

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Usage Patterns — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="Pass a pre-loaded JSON-LD object or raw JSON string via the data option at initialization, or update an existing viewer instance at any time with setData():" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html" aria-current="page">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>Usage Patterns</h1>
+        
+        <h3 id="1-parse-from-a-javascript-variable-object-or-json-string">1. Parse from a JavaScript Variable (Object or JSON String)<a class="heading-anchor" href="#1-parse-from-a-javascript-variable-object-or-json-string" aria-label="Link to 1. Parse from a JavaScript Variable (Object or JSON String)">#</a></h3>
+<p>Pass a pre-loaded JSON-LD object or raw JSON string via the <code>data</code> option at initialization, or update an existing viewer instance at any time with <code>setData()</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">import { LinkedArtViewer } from &#39;@micropasts/linked-art-viewer&#39;;
+import &#39;@micropasts/linked-art-viewer/style.css&#39;;
+
+const linkedArtRecord = {
+  &#39;@context&#39;: &#39;https://linked.art/ns/v1/linked-art.json&#39;,
+  id: &#39;https://example.org/object/1&#39;,
+  type: &#39;HumanMadeObject&#39;,
+  _label: &#39;Marble Bust&#39;,
+  produced_by: {
+    type: &#39;Production&#39;,
+    _label: &#39;Carving of Marble Bust&#39;,
+    carried_out_by: [
+      {
+        id: &#39;https://example.org/person/1&#39;,
+        type: &#39;Person&#39;,
+        _label: &#39;Unknown Sculptor&#39;,
+      },
+    ],
+  },
+};
+
+const viewer = new LinkedArtViewer(&#39;#viewer&#39;, {
+  data: linkedArtRecord,
+  showUrlInput: false, // Hide the URL input bar when using local data only
+});
+
+// Later, swap in a different record
+viewer.setData(anotherRecord);</code></pre></div>
+<h3 id="2-modal-trigger-mode">2. Modal Trigger Mode<a class="heading-anchor" href="#2-modal-trigger-mode" aria-label="Link to 2. Modal Trigger Mode">#</a></h3>
+<p>Set <code>modal: true</code> to render a trigger button that fetches and displays the Linked Art viewer inside an accessible modal overlay (supports <code>Escape</code> key and backdrop click to close):</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">import { LinkedArtViewer } from &#39;@micropasts/linked-art-viewer&#39;;
+import &#39;@micropasts/linked-art-viewer/style.css&#39;;
+
+const modalViewer = new LinkedArtViewer(&#39;#linked-art-button&#39;, {
+  modal: true,
+  buttonText: &#39;View Linked Art JSON-LD&#39;,
+  url: &#39;/api/objects/42/linked-art&#39;,
+  theme: &#39;dark&#39;,
+});</code></pre></div>
+<h3 id="3-custom-fetch-headers-authentication">3. Custom Fetch Headers &amp; Authentication<a class="heading-anchor" href="#3-custom-fetch-headers-authentication" aria-label="Link to 3. Custom Fetch Headers &amp; Authentication">#</a></h3>
+<p>Pass standard <code>fetch()</code> options (such as credentials or authorization headers) via <code>fetchOptions</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">const viewer = new LinkedArtViewer(&#39;#viewer&#39;, {
+  url: &#39;/api/private/linked-art/123&#39;,
+  fetchOptions: {
+    credentials: &#39;same-origin&#39;,
+    headers: {
+      &#39;X-Requested-With&#39;: &#39;XMLHttpRequest&#39;,
+    },
+  },
+});</code></pre></div>
+<h3 id="4-framework-integration-examples">4. Framework Integration Examples<a class="heading-anchor" href="#4-framework-integration-examples" aria-label="Link to 4. Framework Integration Examples">#</a></h3>
+<h4 id="vanilla-html-umd-script-tag">Vanilla HTML / UMD Script Tag<a class="heading-anchor" href="#vanilla-html-umd-script-tag" aria-label="Link to Vanilla HTML / UMD Script Tag">#</a></h4>
+<p>If you are not using a bundler, load the UMD build and stylesheet directly from <code>node_modules</code> or a CDN:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy html code snippet">Copy</button></div><pre tabindex="0"><code class="language-html">&lt;link rel=&quot;stylesheet&quot; href=&quot;./node_modules/@micropasts/linked-art-viewer/dist/linked-art-viewer.css&quot; /&gt;
+&lt;div id=&quot;viewer&quot;&gt;&lt;/div&gt;
+
+&lt;script src=&quot;./node_modules/@micropasts/linked-art-viewer/dist/linked-art-viewer.umd.cjs&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const viewer = new LinkedArtViewer.LinkedArtViewer(&#39;#viewer&#39;, {
+    url: &#39;https://data.getty.edu/museum/collection/object/cbeb7d35-e11e-426c-b48d-f028a7c3e056&#39;,
+  });
+&lt;/script&gt;</code></pre></div>
+<h4 id="react">React<a class="heading-anchor" href="#react" aria-label="Link to React">#</a></h4>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">import { useEffect, useRef } from &#39;react&#39;;
+import { LinkedArtViewer } from &#39;@micropasts/linked-art-viewer&#39;;
+import &#39;@micropasts/linked-art-viewer/style.css&#39;;
+
+export function LinkedArtPanel({ url, data, theme = &#39;dark&#39;, accent = &#39;indigo&#39; }) {
+  const containerRef = useRef(null);
+  const viewerRef = useRef(null);
+
+  useEffect(() =&gt; {
+    if (!containerRef.current) return;
+    viewerRef.current = new LinkedArtViewer(containerRef.current, {
+      url,
+      data,
+      theme,
+      accent,
+    });
+    return () =&gt; viewerRef.current?.destroy();
+  }, []);
+
+  useEffect(() =&gt; {
+    if (viewerRef.current &amp;&amp; data) {
+      viewerRef.current.setData(data);
+    }
+  }, [data]);
+
+  useEffect(() =&gt; {
+    if (viewerRef.current) {
+      viewerRef.current.setTheme(theme);
+    }
+  }, [theme]);
+
+  useEffect(() =&gt; {
+    if (viewerRef.current) {
+      viewerRef.current.setAccent(accent);
+    }
+  }, [accent]);
+
+  return &lt;div ref={containerRef} /&gt;;
+}</code></pre></div>
+<h4 id="vue-3">Vue 3<a class="heading-anchor" href="#vue-3" aria-label="Link to Vue 3">#</a></h4>
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy vue code snippet">Copy</button></div><pre tabindex="0"><code class="language-vue">&lt;script setup&gt;
+import { onMounted, onUnmounted, ref, watch } from &#39;vue&#39;;
+import { LinkedArtViewer } from &#39;@micropasts/linked-art-viewer&#39;;
+import &#39;@micropasts/linked-art-viewer/style.css&#39;;
+
+const props = defineProps({
+  url: String,
+  data: Object,
+  theme: { type: String, default: &#39;dark&#39; },
+  accent: { type: String, default: &#39;indigo&#39; },
+});
+
+const container = ref(null);
+let viewer = null;
+
+onMounted(() =&gt; {
+  viewer = new LinkedArtViewer(container.value, {
+    url: props.url,
+    data: props.data,
+    theme: props.theme,
+    accent: props.accent,
+  });
+});
+
+onUnmounted(() =&gt; {
+  viewer?.destroy();
+});
+
+watch(() =&gt; props.data, (newData) =&gt; {
+  if (viewer &amp;&amp; newData) viewer.setData(newData);
+});
+
+watch(() =&gt; props.theme, (newTheme) =&gt; {
+  if (viewer) viewer.setTheme(newTheme);
+});
+
+watch(() =&gt; props.accent, (newAccent) =&gt; {
+  if (viewer) viewer.setAccent(newAccent);
+});
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div ref=&quot;container&quot; /&gt;
+&lt;/template&gt;</code></pre></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./installation-quick-start.html"><span class="pager-dir">← Previous</span><span class="pager-title">Installation &amp; Quick Start</span></a><a class="pager-link next" href="./shadow-dom-web-component.html"><span class="pager-dir">Next →</span><span class="pager-title">Shadow DOM Web Component</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-3"><a href="#1-parse-from-a-javascript-variable-object-or-json-string">1. Parse from a JavaScript Variable (Object or JSON String)</a></li><li class="toc-item depth-3"><a href="#2-modal-trigger-mode">2. Modal Trigger Mode</a></li><li class="toc-item depth-3"><a href="#3-custom-fetch-headers-authentication">3. Custom Fetch Headers &amp; Authentication</a></li><li class="toc-item depth-3"><a href="#4-framework-integration-examples">4. Framework Integration Examples</a></li><li class="toc-item depth-4"><a href="#vanilla-html-umd-script-tag">Vanilla HTML / UMD Script Tag</a></li><li class="toc-item depth-4"><a href="#react">React</a></li><li class="toc-item depth-4"><a href="#vue-3">Vue 3</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

@@ -1,6 +1,108 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Scoped Linked Art Viewer Design Tokens & Surface Overrides */
+.lav-root {
+  --lav-accent: var(--color-indigo-500, #6366f1);
+  --lav-accent-strong: var(--color-indigo-600, #4f46e5);
+  --lav-accent-soft: var(--color-indigo-400, #818cf8);
+  font-family: var(--lav-font-sans, var(--font-sans, ui-sans-serif, system-ui, sans-serif));
+}
+
+.lav-root [data-el="viewer-shell"] {
+  border-radius: var(--lav-radius, 0.75rem);
+}
+
+.lav-root[data-lav-surface] [data-el="viewer-shell"],
+.lav-root[data-lav-surface] [data-el="view-raw"],
+.lav-root[data-lav-surface] [data-el="view-tree"],
+.lav-root[data-lav-surface] [data-el="view-triples"] {
+  background-color: var(--lav-surface);
+}
+
+.lav-root[data-lav-graph-bg] [data-el="viewer-body"] {
+  background-color: var(--lav-graph-bg);
+}
+
+.lav-root[data-lav-panel] [data-el="viewer-header"],
+.lav-root[data-lav-panel] [data-el="legend-bar"],
+.lav-root[data-lav-panel] [data-el="legend-drawer"],
+.lav-root[data-lav-panel] [data-el="inspector"] {
+  background-color: var(--lav-panel);
+}
+
+.lav-root[data-lav-border] [data-el="viewer-shell"],
+.lav-root[data-lav-border] [data-el="viewer-header"],
+.lav-root[data-lav-border] [data-el="legend-bar"],
+.lav-root[data-lav-border] [data-el="legend-drawer"],
+.lav-root[data-lav-border] [data-el="inspector"] {
+  border-color: var(--lav-border);
+}
+
+/* Allow host stylesheets to override surfaces purely via CSS custom properties */
+.lav-root [data-el="viewer-shell"] {
+  background-color: var(--lav-surface, revert-layer);
+  border-color: var(--lav-border, revert-layer);
+}
+
+.lav-root [data-el="viewer-header"] {
+  background-color: var(--lav-panel, revert-layer);
+  border-color: var(--lav-border, revert-layer);
+}
+
+.lav-root [data-el="viewer-body"] {
+  background-color: var(--lav-graph-bg, revert-layer);
+}
+
+.lav-root [data-el="legend-drawer"],
+.lav-root [data-el="inspector"] {
+  background-color: var(--lav-panel, revert-layer);
+  border-color: var(--lav-border, revert-layer);
+}
+
+/* High-contrast keyboard focus indicators */
+.lav-root :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--lav-accent-strong, #4f46e5);
+  outline-offset: 2px;
+}
+
+.lav-root.dark :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--lav-accent-soft, #818cf8);
+}
+
+/* Rich sanitized HTML inside node inspector popups */
+.lav-root .lav-rich-html p {
+  margin: 0 0 0.5rem;
+}
+.lav-root .lav-rich-html p:last-child {
+  margin-bottom: 0;
+}
+.lav-root .lav-rich-html ul,
+.lav-root .lav-rich-html ol {
+  margin: 0.35rem 0 0.5rem 1.25rem;
+  padding: 0;
+}
+.lav-root .lav-rich-html ul {
+  list-style-type: disc;
+}
+.lav-root .lav-rich-html ol {
+  list-style-type: decimal;
+}
+.lav-root .lav-rich-html a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lav-root .lav-rich-html blockquote {
+  border-left: 2px solid currentColor;
+  padding-left: 0.6rem;
+  margin: 0.4rem 0;
+  opacity: 0.85;
+}
+.lav-root .lav-rich-html code {
+  font-family: var(--lav-font-mono, var(--font-mono, ui-monospace, monospace));
+  font-size: 0.92em;
+}
+
 /* Custom scrollbar polish for inspector and code panes */
 .lav-scroll::-webkit-scrollbar {
   width: 6px;
@@ -12,4 +114,7 @@
 .lav-scroll::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.3);
   border-radius: 9999px;
+}
+.lav-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--lav-accent-strong, #4f46e5);
 }
