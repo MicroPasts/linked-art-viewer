@@ -574,14 +574,22 @@ export class LinkedArtViewer {
       }
     };
 
-    // 1. Preflight-free simple GETs first (avoids CORS OPTIONS failures on Getty AAT, Nomisma, etc.)
+    const isIiifLike = /\/iiif\/|\/manifest\b/i.test(httpsUri);
+
+    // 1. For IIIF manifest endpoints, try the exact URL first (preflight-free GET)
+    if (isIiifLike) {
+      push(httpsUri, false);
+      push(httpsUri, true);
+    }
+
+    // 2. Preflight-free simple GETs on .json / .jsonld (avoids CORS OPTIONS failures on Getty AAT, Nomisma, etc.)
     if (!hasExtension && !hasQuery) {
       push(`${baseNoTrail}.json`, false);
       push(`${baseNoTrail}.jsonld`, false);
     }
     push(httpsUri, false);
 
-    // 2. Content-negotiated JSON-LD request
+    // 3. Content-negotiated JSON-LD request
     push(httpsUri, true);
 
     // 3. Original http:// URL fallback if page is not https
@@ -651,6 +659,10 @@ export class LinkedArtViewer {
 
       const merged = mergeLinkedArtSubgraph(this.state.graph, payload, uri);
       this.state.graph = { nodes: merged.nodes, links: merged.links };
+      if (this.state.selectedNode) {
+        const refreshed = merged.nodes.find((n) => n.id === this.state.selectedNode.id);
+        if (refreshed) this.state.selectedNode = refreshed;
+      }
       this.state.expandStatus = {
         state: 'success',
         message:
@@ -1643,11 +1655,44 @@ export class LinkedArtViewer {
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">IIIF Presentation Manifest</span>
                   <div class="flex items-center gap-1">
+                    <button type="button" data-action="expand-uri" data-uri="${escapeHtml(safeManifestUrl)}" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold">Expand</button>
                     <button type="button" data-action="copy-text" data-copy-value="${escapeHtml(safeManifestUrl)}" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">Copy</button>
-                    <a href="${escapeHtml(safeManifestUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold">Open</a>
+                    <a href="${escapeHtml(safeManifestUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">Open</a>
                   </div>
                 </div>
                 <div class="p-2 bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/20 rounded font-mono text-[10px] text-indigo-700 dark:text-indigo-300 break-all">${escapeHtml(safeManifestUrl)}</div>
+                ${
+                  node.iiifCanvases?.length
+                    ? `<div class="space-y-1.5 pt-1">
+                        <div class="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">Canvases (${node.iiifTotalCanvases || node.iiifCanvases.length})</div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                          ${node.iiifCanvases
+                            .slice(0, 6)
+                            .map((c) => {
+                              const thumb = sanitizeUrl(c.imageUrl, false);
+                              return `<div class="rounded border border-indigo-200/70 dark:border-indigo-500/30 bg-white dark:bg-slate-900 overflow-hidden text-[9.5px]">
+                                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(c.label)}" class="w-full h-14 object-cover" loading="lazy" />` : `<div class="w-full h-14 flex items-center justify-center text-slate-400">Canvas</div>`}
+                                <div class="px-1 py-0.5 truncate text-slate-700 dark:text-slate-300" title="${escapeHtml(c.label)}">${escapeHtml(c.label)}</div>
+                              </div>`;
+                            })
+                            .join('')}
+                        </div>
+                      </div>`
+                    : ''
+                }
+                ${
+                  node.iiifMetadata?.length
+                    ? `<dl class="space-y-1 pt-1 border-t border-indigo-200/60 dark:border-indigo-500/20 text-[10.5px]">
+                        ${node.iiifMetadata
+                          .slice(0, 6)
+                          .map(
+                            (m) =>
+                              `<div><dt class="inline font-semibold text-slate-600 dark:text-slate-400">${escapeHtml(m.label)}:</dt> <dd class="inline lav-rich-html text-slate-800 dark:text-slate-200">${sanitizeHtml(m.value)}</dd></div>`
+                          )
+                          .join('')}
+                      </dl>`
+                    : ''
+                }
               </div>`
             : ''
         }

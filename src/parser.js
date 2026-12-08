@@ -372,12 +372,206 @@ export function parseLinkedArtGraph(root) {
   return { nodes, links };
 }
 
+function extractIiifText(val) {
+  if (!val) return null;
+  if (typeof val === 'string') return val;
+  if (Array.isArray(val)) {
+    const parts = val.map(extractIiifText).filter(Boolean);
+    return parts.length ? parts.join('; ') : null;
+  }
+  if (typeof val === 'object') {
+    if (typeof val['@value'] === 'string') return val['@value'];
+    const langs = ['en', 'none', ...Object.keys(val)];
+    for (const k of langs) {
+      if (val[k]) {
+        const found = extractIiifText(val[k]);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
+function extractIiifThumb(item) {
+  if (!item || typeof item !== 'object') return null;
+  const thumb = item.thumbnail;
+  if (typeof thumb === 'string') return thumb;
+  if (Array.isArray(thumb) && thumb.length) {
+    const first = thumb[0];
+    if (typeof first === 'string') return first;
+    if (first?.id) return first.id;
+    if (first?.['@id']) return first['@id'];
+  } else if (thumb && typeof thumb === 'object') {
+    if (thumb.id) return thumb.id;
+    if (thumb['@id']) return thumb['@id'];
+  }
+
+  // IIIF v3 painting annotation body
+  const body = item.items?.[0]?.items?.[0]?.body;
+  const firstBody = Array.isArray(body) ? body[0] : body;
+  if (firstBody?.id && typeof firstBody.id === 'string') return firstBody.id;
+
+  // IIIF v2 image resource
+  const res = item.images?.[0]?.resource;
+  if (res?.['@id'] && typeof res['@id'] === 'string') return res['@id'];
+  if (res?.id && typeof res.id === 'string') return res.id;
+
+  return null;
+}
+
+export function isIiifManifestPayload(payload) {
+  if (!payload || typeof payload !== 'object') return false;
+  const t = payload.type || payload['@type'];
+  if (t === 'Manifest' || t === 'sc:Manifest') return true;
+  if (Array.isArray(payload.sequences) && payload.sequences[0]?.canvases) return true;
+  const ctx = JSON.stringify(payload['@context'] || '');
+  if (ctx.includes('iiif.io/api/presentation') && Array.isArray(payload.items)) return true;
+  return false;
+}
+
 /**
- * Merges a newly fetched Linked Art payload into an existing `{ nodes, links }` graph,
- * preserving existing node positions and deduplicating nodes and edges.
+ * Parses an IIIF Presentation 2 or 3 Manifest into Linked Art-compatible `{ nodes, links }`
+ * so expanding an IIIF Manifest URI adds canvases, thumbnails, provider, rights, and metadata.
+ */
+export function parseIiifManifestGraph(manifest, manifestUri = null) {
+  const nodes = [];
+  const links = [];
+
+  const rootId = manifest.id || manifest['@id'] || manifestUri || 'iiif_manifest';
+  const rootLabel = extractIiifText(manifest.label) || 'IIIF Presentation Manifest';
+  const summary = extractIiifText(manifest.summary || manifest.description);
+
+  const rawCanvases = Array.isArray(manifest.items)
+    ? manifest.items.filter((it) => (it?.type || it?.['@type']) === 'Canvas' || it?.items)
+    : Array.isArray(manifest.sequences?.[0]?.canvases)
+      ? manifest.sequences[0].canvases
+      : [];
+
+  const canvasPreviews = [];
+  const maxCanvases = 18;
+  const slice = rawCanvases.slice(0, maxCanvases);
+
+  slice.forEach((canvas, idx) => {
+    const cid = canvas.id || canvas['@id'] || `${rootId}#canvas-${idx + 1}`;
+    const clabel = extractIiifText(canvas.label) || `Canvas ${idx + 1}`;
+    const cimg = extractIiifThumb(canvas);
+    canvasPreviews.push({ id: cid, label: clabel, imageUrl: cimg });
+
+    nodes.push({
+      id: cid,
+      type: 'VisualItem',
+      label: clabel,
+      content: null,
+      value: canvas.width && canvas.height ? `${canvas.width} × ${canvas.height} px` : null,
+      defined_by: null,
+      assignmentProvenance: null,
+      imageUrl: cimg,
+      isIiif: true,
+      manifestUrl: rootId,
+      format: null,
+      timeSpan: null,
+      actors: [],
+      places: [],
+    });
+
+    links.push({
+      source: rootId,
+      target: cid,
+      label: 'has canvas',
+    });
+  });
+
+  const iiifMetadata = [];
+  if (Array.isArray(manifest.metadata)) {
+    for (const entry of manifest.metadata.slice(0, 12)) {
+      const k = extractIiifText(entry?.label);
+      const v = extractIiifText(entry?.value);
+      if (k && v) iiifMetadata.push({ label: k, value: v });
+    }
+  }
+
+  const rootThumb = extractIiifThumb(manifest) || canvasPreviews.find((c) => c.imageUrl)?.imageUrl || null;
+
+  const rootNode = {
+    id: rootId,
+    type: 'DigitalObject',
+    label: rootLabel,
+    content: summary,
+    value: `${rawCanvases.length} ${rawCanvases.length === 1 ? 'canvas' : 'canvases'}`,
+    defined_by: null,
+    assignmentProvenance: null,
+    imageUrl: rootThumb,
+    isIiif: true,
+    manifestUrl: rootId,
+    format: 'application/ld+json;profile="http://iiif.io/api/presentation/3/context.json"',
+    timeSpan: null,
+    actors: [],
+    places: [],
+    iiifCanvases: canvasPreviews,
+    iiifTotalCanvases: rawCanvases.length,
+    iiifMetadata,
+  };
+
+  nodes.unshift(rootNode);
+
+  // Provider (v3)
+  if (Array.isArray(manifest.provider)) {
+    manifest.provider.forEach((prov, idx) => {
+      const pid = prov?.id || `${rootId}#provider-${idx + 1}`;
+      const plabel = extractIiifText(prov?.label) || pid;
+      nodes.push({
+        id: pid,
+        type: 'Group',
+        label: plabel,
+        content: null,
+        value: null,
+        defined_by: null,
+        assignmentProvenance: null,
+        imageUrl: null,
+        isIiif: false,
+        manifestUrl: null,
+        format: null,
+        timeSpan: null,
+        actors: [],
+        places: [],
+      });
+      links.push({ source: rootId, target: pid, label: 'provided by' });
+    });
+  }
+
+  // Rights / License
+  const rightsUri = typeof manifest.rights === 'string' ? manifest.rights : typeof manifest.license === 'string' ? manifest.license : null;
+  if (rightsUri) {
+    nodes.push({
+      id: rightsUri,
+      type: 'Right',
+      label: rightsUri.replace(/^https?:\/\//, ''),
+      content: null,
+      value: null,
+      defined_by: null,
+      assignmentProvenance: null,
+      imageUrl: null,
+      isIiif: false,
+      manifestUrl: null,
+      format: null,
+      timeSpan: null,
+      actors: [],
+      places: [],
+    });
+    links.push({ source: rootId, target: rightsUri, label: 'subject to' });
+  }
+
+  return { nodes, links };
+}
+
+/**
+ * Merges a newly fetched Linked Art or IIIF Presentation payload into an existing
+ * `{ nodes, links }` graph, preserving existing node positions and deduplicating nodes and edges.
  */
 export function mergeLinkedArtSubgraph(existingGraph, expandedPayload, anchorNodeId = null) {
-  const nextGraph = parseLinkedArtGraph(expandedPayload);
+  const nextGraph = isIiifManifestPayload(expandedPayload)
+    ? parseIiifManifestGraph(expandedPayload, anchorNodeId)
+    : parseLinkedArtGraph(expandedPayload);
   const nodeMap = new Map();
 
   for (const n of existingGraph.nodes) {
@@ -398,6 +592,9 @@ export function mergeLinkedArtSubgraph(existingGraph, expandedPayload, anchorNod
       if (!existing.isIiif && incoming.isIiif) existing.isIiif = incoming.isIiif;
       if (!existing.manifestUrl && incoming.manifestUrl) existing.manifestUrl = incoming.manifestUrl;
       if (!existing.timeSpan && incoming.timeSpan) existing.timeSpan = incoming.timeSpan;
+      if (incoming.iiifCanvases?.length) existing.iiifCanvases = incoming.iiifCanvases;
+      if (incoming.iiifTotalCanvases) existing.iiifTotalCanvases = incoming.iiifTotalCanvases;
+      if (incoming.iiifMetadata?.length) existing.iiifMetadata = incoming.iiifMetadata;
       if (incoming.actors?.length) {
         existing.actors = Array.from(new Set([...(existing.actors || []), ...incoming.actors]));
       }

@@ -97,6 +97,39 @@ describe('parseLinkedArtGraph & mergeLinkedArtSubgraph', () => {
     assert.ok(merged.nodes.some((n) => n.id === 'http://vocab.getty.edu/aat/300025480'));
   });
 
+  it('expands IIIF Presentation 3 manifests into canvases, provider, rights, and metadata', () => {
+    const base = parseLinkedArtGraph(SAMPLE_RECORD);
+    const iiifManifest = {
+      '@context': 'http://iiif.io/api/presentation/3/context.json',
+      id: 'https://example.org/iiif/object/1/manifest',
+      type: 'Manifest',
+      label: { en: ['Temple Drawing Manifest'] },
+      summary: { en: ['<em>High-resolution scans</em>'] },
+      rights: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      provider: [{ id: 'https://www.getty.edu', type: 'Agent', label: { en: ['J. Paul Getty Museum'] } }],
+      metadata: [{ label: { en: ['Medium'] }, value: { en: ['Graphite on paper'] } }],
+      items: [
+        {
+          id: 'https://example.org/iiif/object/1/canvas/1',
+          type: 'Canvas',
+          label: { en: ['Recto'] },
+          width: 4000,
+          height: 3000,
+          thumbnail: [{ id: 'https://example.org/iiif/object/1/thumb.jpg', type: 'Image' }],
+        },
+      ],
+    };
+
+    const merged = mergeLinkedArtSubgraph(base, iiifManifest, 'https://example.org/iiif/object/1/manifest');
+    assert.equal(merged.addedNodes, 3); // 1 canvas + 1 provider + 1 rights
+    const manifestNode = merged.nodes.find((n) => n.id === 'https://example.org/iiif/object/1/manifest');
+    assert.equal(manifestNode.iiifCanvases?.length, 1);
+    assert.equal(manifestNode.iiifMetadata?.[0]?.label, 'Medium');
+    assert.ok(merged.nodes.some((n) => n.id === 'https://example.org/iiif/object/1/canvas/1' && n.type === 'VisualItem'));
+    assert.ok(merged.nodes.some((n) => n.id === 'https://www.getty.edu' && n.type === 'Group'));
+    assert.ok(merged.nodes.some((n) => n.id === 'https://creativecommons.org/publicdomain/zero/1.0/' && n.type === 'Right'));
+  });
+
   it('covers all core Linked Art v1.0 / v1.1 classes in NODE_COLORS and isEventType', () => {
     const requiredClasses = [
       'HumanMadeObject',
