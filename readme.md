@@ -21,6 +21,7 @@ Built with D3.js, `jsonld.js`, and bundled Tailwind CSS v4—requiring zero runt
   * **Raw JSON, RDF N-Quads & RDF Turtle (`.ttl`):** Formatted JSON-LD source view and live client-side RDF N-Quads & subject-grouped Turtle serialization with an offline-capable bundled Linked Art `@context`, prefix shortening (`crm:`, `aat:`, `la:`, `nomisma:`, `rdf:`, `rdfs:`), one-click copy, and `.jsonld` / `.nq` / `.ttl` downloads.
 * **Shadow DOM Web Component (`<linked-art-viewer>`):** Drop-in custom element with encapsulated Tailwind v4 CSS, zero style leakage to or from the host page, reactive HTML attributes, CSS `::part()` hooks, TypeScript declarations, and bubbling `CustomEvent`s.
 * **CSS Theming & Design Tokens:** Scoped light/dark mode, 8 built-in accent presets (`indigo`, `emerald`, `amber`, `rose`, `sky`, `violet`, `teal`, `slate`), arbitrary hex/CSS accent colors, `--lav-*` CSS custom properties, D3 graph canvas/node color overrides, and `customCss` injection.
+* **Internationalisation (10 Built-in Languages + RTL):** Full UI localisation in English (`en`), French (`fr`), German (`de`), Spanish (`es`), Italian (`it`), Welsh (`cy`), Arabic (`ar`, with automatic `dir="rtl"` layout mirroring), Dutch (`nl`), Portuguese (`pt`), and Greek (`el`), plus runtime `registerLocale()`, `setLocale()`, and `lav-locale-change` events for seamless host-app synchronisation (e.g. `@micropasts/chrono-manifest`).
 * **Flexible Data Input:** Load Linked Art JSON-LD directly from a remote/local endpoint URL, via the built-in interactive URL bar, or programmatically from a JavaScript object or JSON string.
 * **Inline & Modal Modes:** Embed directly into a page container or render as a compact trigger button that opens a full-screen modal dialog.
 
@@ -287,6 +288,9 @@ defineLinkedArtViewer('museum-linked-art');
 | `show-url-input` | `showUrlInput` (boolean) | `show-url-input="false"` |
 | `height` | `height` | `height="580px"` |
 | `custom-css` | `customCss` | `custom-css=".lav-root { ... }"` |
+| `locale` | `locale` (`'en'`, `'fr'`, ..., `'ar'`, `'auto'`) | `locale="cy"` |
+| `show-locale-selector` | `showLocaleSelector` (boolean) | `show-locale-selector="true"` |
+| `messages` | `messages` (JSON overrides) | `messages='{"brandBadge":"Museum Graph"}'` |
 | `logo-src`, `logo-alt`, `logo-href`, `logo-width`, `logo-height` | `logo` (clamped to max 36×36 px) | `logo-src="./logo.webp" logo-alt="MicroPasts" logo-width="32" logo-height="32"` |
 | `theme-tokens` | `themeTokens` (JSON object) | `theme-tokens='{"radius":"16px"}'` |
 | `accent-strong`, `accent-soft` | `themeTokens.accentStrong` / `accentSoft` | `accent-strong="#b45309"` |
@@ -304,6 +308,7 @@ defineLinkedArtViewer('museum-linked-art');
 | `lav-select` | `node \| null` | User clicks a node in the graph or closes the inspector |
 | `lav-mode-change` | `'graph' \| 'tree' \| 'raw' \| 'triples'` | Active view tab changes |
 | `lav-theme-change` | `'light' \| 'dark'` | Theme switches via header toggle or API |
+| `lav-locale-change` | `string` (locale code) | Active locale changes via header selector or `setLocale()` |
 | `lav-data-load` | `object` | A Linked Art JSON-LD document is parsed and rendered |
 | `lav-error` | `Error` | Fetching or parsing a Linked Art payload fails |
 
@@ -417,6 +422,48 @@ linked-art-viewer.museum-theme,
 
 ---
 
+## Internationalisation (i18n)
+
+`@micropasts/linked-art-viewer` ships with the same **10 built-in languages** as `@micropasts/chrono-manifest`, with automatic BCP-47 normalisation (`fr-CA` → `fr`, `cy-GB` → `cy`, `ar-EG` → `ar`), automatic right-to-left (`dir="rtl"`) layout mirroring for Arabic, and runtime locale synchronisation.
+
+| Code | Language | Native Label | Direction |
+| :--- | :--- | :--- | :--- |
+| `en` | English | English | `ltr` |
+| `fr` | French | Français | `ltr` |
+| `de` | German | Deutsch | `ltr` |
+| `es` | Spanish | Español | `ltr` |
+| `it` | Italian | Italiano | `ltr` |
+| `cy` | Welsh | Cymraeg | `ltr` |
+| `ar` | Arabic | العربية | `rtl` |
+| `nl` | Dutch | Nederlands | `ltr` |
+| `pt` | Portuguese | Português | `ltr` |
+| `el` | Greek | Ελληνικά | `ltr` |
+
+### Synchronising with ChronoManifest (or any Host App)
+
+Pass `locale` at construction time and call `viewer.setLocale(locale)` whenever your host application's language changes (for example, inside `LinkedArtStagePane.tsx` or `ProvenanceDrawer.tsx` in `@micropasts/chrono-manifest`):
+
+```javascript
+import { LinkedArtViewer, registerLocale } from '@micropasts/linked-art-viewer';
+
+const viewer = new LinkedArtViewer('#viewer', {
+  data: record,
+  locale: 'cy', // or 'auto' to detect from navigator.languages
+  showLocaleSelector: false, // set true to show an in-header language dropdown
+  onLocaleChange: (nextLocale) => {
+    console.log('Viewer locale changed to:', nextLocale);
+  },
+});
+
+// Sync dynamically when the host app switches language (e.g. from ChronoManifest)
+viewer.setLocale('ar'); // Switches all UI text to Arabic and applies dir="rtl"
+
+// Register a custom language at runtime (falls back to English for omitted keys)
+registerLocale('ja', { modeGraph: 'グラフ', modeTree: 'ツリー' }, { label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' });
+```
+
+---
+
 ## Configuration Options & API
 
 Pass these options as the second argument to `new LinkedArtViewer(target, options)`:
@@ -430,6 +477,10 @@ Pass these options as the second argument to `new LinkedArtViewer(target, option
 | `themeTokens` | `object \| null` | `null` | Scoped design token overrides (`surfaceBg`, `panelBg`, `borderColor`, `radius`, `fontSans`, `fontMono`, `graphBg`, `edgeColor`, `edgeLabelColor`, `nodeLabelColor`, `nodeTypeColor`, `nodeColors`, `cssVars`). |
 | `customCss` | `string` | `''` | Optional CSS string injected into a `<style>` tag inside the viewer wrapper. |
 | `logo` | `string \| { src, alt?, href?, width?, height? } \| null` | `null` | Optional toolbar logo rendered in the header (automatically constrained to a maximum of `36×36` px). |
+| `locale` | `string` | `'en'` | UI locale (`'en'`, `'fr'`, `'de'`, `'es'`, `'it'`, `'cy'`, `'ar'`, `'nl'`, `'pt'`, `'el'`, `'auto'`, or a custom registered locale). |
+| `messages` | `Record<string, string> \| null` | `null` | Per-instance translation overrides merged on top of the active locale dictionary. |
+| `showLocaleSelector` | `boolean` | `false` | Displays a compact language selector dropdown in the viewer header. |
+| `onLocaleChange` | `(locale: string) => void` | `null` | Callback fired when the active locale changes. |
 | `modal` | `boolean` | `false` | When `true`, mounts a trigger button that opens the viewer inside a modal dialog. When `false`, renders inline. |
 | `buttonText` | `string` | `'View Linked Art JSON-LD'` | Label text for the modal trigger button (used when `modal: true`). |
 | `showUrlInput` | `boolean` | `true` | Displays an interactive URL input bar and Load button in the viewer header. |
@@ -460,6 +511,9 @@ Once instantiated (`const viewer = new LinkedArtViewer(...)`), the following met
 | `setThemeTokens(tokens)` | `(tokens: object \| null) => void` | Updates scoped CSS custom property tokens and refreshes graph/inspector styling. |
 | `setCustomCss(css)` | `(css: string) => void` | Replaces the viewer's injected custom CSS string. |
 | `setLogo(logo)` | `(logo: string \| object \| null) => void` | Sets or clears the toolbar logo (clamped to 36×36 px max). |
+| `setLocale(locale)` | `(locale: string) => void` | Switches the UI language, updates `lang` and `dir` (`ltr`/`rtl`), and re-renders localized strings while preserving loaded data and view state. |
+| `getLocale()` | `() => string` | Returns the currently active normalised locale code. |
+| `setMessages(overrides)` | `(overrides: object \| null) => void` | Applies or clears per-instance translation overrides. |
 | `openModal()` | `() => void` | Opens the modal dialog (when `modal: true`). |
 | `closeModal()` | `() => void` | Closes the modal dialog (when `modal: true`). |
 | `destroy()` | `() => void` | Stops any running D3 force simulation, removes global listeners, and clears the container. |

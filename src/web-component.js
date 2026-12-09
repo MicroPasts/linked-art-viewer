@@ -11,6 +11,7 @@ const STRING_ATTR_MAP = {
   theme: 'theme',
   accent: 'accent',
   layout: 'layout',
+  locale: 'locale',
   'button-text': 'buttonText',
   height: 'height',
   'custom-css': 'customCss',
@@ -19,6 +20,7 @@ const STRING_ATTR_MAP = {
 const BOOLEAN_ATTR_MAP = {
   modal: 'modal',
   'show-url-input': 'showUrlInput',
+  'show-locale-selector': 'showLocaleSelector',
 };
 
 const TOKEN_ATTR_MAP = {
@@ -38,7 +40,7 @@ const TOKEN_ATTR_MAP = {
 };
 
 const LOGO_ATTRS = ['logo-src', 'logo-alt', 'logo-href', 'logo-width', 'logo-height'];
-const JSON_ATTRS = ['data', 'theme-tokens', 'fetch-options'];
+const JSON_ATTRS = ['data', 'theme-tokens', 'fetch-options', 'messages'];
 
 export const LAV_OBSERVED_ATTRIBUTES = [
   ...Object.keys(STRING_ATTR_MAP),
@@ -134,6 +136,20 @@ export function attributesToLavOptions(el) {
     }
   }
 
+  if (el.hasAttribute('messages')) {
+    const rawMessages = el.getAttribute('messages');
+    if (rawMessages) {
+      try {
+        const parsed = JSON.parse(rawMessages);
+        if (parsed && typeof parsed === 'object') {
+          options.messages = parsed;
+        }
+      } catch {
+        // Ignore malformed JSON
+      }
+    }
+  }
+
   if (el.hasAttribute('fetch-options')) {
     const rawFetch = el.getAttribute('fetch-options');
     if (rawFetch) {
@@ -193,7 +209,7 @@ const HOST_SHADOW_CSS = `
 }
 `;
 
-const STRUCTURAL_ATTRS = new Set(['modal', 'button-text', 'show-url-input', 'height']);
+const STRUCTURAL_ATTRS = new Set(['modal', 'button-text', 'show-url-input', 'show-locale-selector', 'height']);
 
 export class LinkedArtViewerElement extends BaseHTMLElement {
   static get observedAttributes() {
@@ -251,6 +267,10 @@ export class LinkedArtViewerElement extends BaseHTMLElement {
       this._viewer.setAccent(attrOpts.accent || '');
     } else if (name === 'layout' && attrOpts.layout) {
       this._viewer.setLayout(attrOpts.layout);
+    } else if (name === 'locale' && attrOpts.locale) {
+      this._viewer.setLocale(attrOpts.locale);
+    } else if (name === 'messages') {
+      this._viewer.setMessages(attrOpts.messages || this._viewerOptions.messages || null);
     } else if (name === 'custom-css') {
       this._viewer.setCustomCss(attrOpts.customCss || '');
     } else if (LOGO_ATTRS.includes(name)) {
@@ -363,6 +383,40 @@ export class LinkedArtViewerElement extends BaseHTMLElement {
 
   setLogo(logo) {
     return this._viewer?.setLogo(logo);
+  }
+
+  set locale(value) {
+    this._viewerOptions = { ...this._viewerOptions, locale: value || 'en' };
+    if (this._viewer) {
+      this._viewer.setLocale(value || 'en');
+    }
+  }
+
+  get locale() {
+    return this._viewer?.getLocale?.() ?? this._viewerOptions.locale ?? 'en';
+  }
+
+  set messages(value) {
+    this._viewerOptions = { ...this._viewerOptions, messages: value || null };
+    if (this._viewer) {
+      this._viewer.setMessages(value || null);
+    }
+  }
+
+  get messages() {
+    return this._viewer?.state?.messages ?? this._viewerOptions.messages ?? null;
+  }
+
+  setLocale(locale) {
+    return this._viewer?.setLocale(locale);
+  }
+
+  getLocale() {
+    return this._viewer?.getLocale?.() ?? this.locale;
+  }
+
+  setMessages(overrides) {
+    return this._viewer?.setMessages(overrides);
   }
 
   // --- Imperative Methods ---
@@ -503,6 +557,16 @@ export class LinkedArtViewerElement extends BaseHTMLElement {
           })
         );
         this._viewerOptions.onThemeChange?.(theme);
+      },
+      onLocaleChange: (locale) => {
+        this.dispatchEvent(
+          new CustomEvent('lav-locale-change', {
+            detail: locale,
+            bubbles: true,
+            composed: true,
+          })
+        );
+        this._viewerOptions.onLocaleChange?.(locale);
       },
       onDataLoad: (data) => {
         this.dispatchEvent(

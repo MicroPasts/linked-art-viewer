@@ -115,10 +115,37 @@
               </div>
 
               <div class="space-y-1">
+                <label for="cfg-locale" class="block font-semibold text-slate-700">Language (Locale)</label>
+                <select id="cfg-locale" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                  <option value="en" selected>English (en)</option>
+                  <option value="fr">Français (fr)</option>
+                  <option value="de">Deutsch (de)</option>
+                  <option value="es">Español (es)</option>
+                  <option value="it">Italiano (it)</option>
+                  <option value="cy">Cymraeg (cy)</option>
+                  <option value="ar">العربية (ar · RTL)</option>
+                  <option value="nl">Nederlands (nl)</option>
+                  <option value="pt">Português (pt)</option>
+                  <option value="el">Ελληνικά (el)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
                 <label for="cfg-layout" class="block font-semibold text-slate-700">Graph Layout</label>
                 <select id="cfg-layout" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
                   <option value="force" selected>Force-Directed</option>
                   <option value="radial">Radial Tree</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label for="surface-preset" class="block font-semibold text-slate-700">Theme Tokens</label>
+                <select id="surface-preset" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                  <option value="default" selected>Default</option>
+                  <option value="museum-warm">Museum Warm Stone (Dark)</option>
+                  <option value="parchment">Archival Parchment (Light)</option>
                 </select>
               </div>
             </div>
@@ -149,17 +176,6 @@
               </div>
 
               <div class="space-y-1">
-                <label for="surface-preset" class="block font-semibold text-slate-700">Theme Tokens</label>
-                <select id="surface-preset" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
-                  <option value="default" selected>Default</option>
-                  <option value="museum-warm">Museum Warm Stone (Dark)</option>
-                  <option value="parchment">Archival Parchment (Light)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1">
                 <label for="cfg-height" class="block font-semibold text-slate-700">Viewer Height</label>
                 <select id="cfg-height" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
                   <option value="540px">540px</option>
@@ -168,19 +184,19 @@
                   <option value="760px">760px</option>
                 </select>
               </div>
-
-              <div class="space-y-1">
-                <label for="cfg-radius" class="block font-semibold text-slate-700">Border Radius</label>
-                <select id="cfg-radius" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
-                  <option value="0px">Sharp (0px)</option>
-                  <option value="0.5rem">Subtle (0.5rem)</option>
-                  <option value="0.75rem" selected>Default (0.75rem)</option>
-                  <option value="1.25rem">Rounded (1.25rem)</option>
-                </select>
-              </div>
             </div>
 
-            <div class="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div class="space-y-1">
+              <label for="cfg-radius" class="block font-semibold text-slate-700">Border Radius</label>
+              <select id="cfg-radius" class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-800">
+                <option value="0px">Sharp (0px)</option>
+                <option value="0.5rem">Subtle (0.5rem)</option>
+                <option value="0.75rem" selected>Default (0.75rem)</option>
+                <option value="1.25rem">Rounded (1.25rem)</option>
+              </select>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
               <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
                 <input id="cfg-show-url" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
                 <span>Show URL bar</span>
@@ -188,6 +204,10 @@
               <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
                 <input id="cfg-show-logo" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
                 <span>Toolbar logo (36×36 max)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                <input id="cfg-show-locale" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+                <span>Header language selector</span>
               </label>
               <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
                 <input id="cfg-modal-code" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
@@ -251,7 +271,8 @@
     <script type="module">
       import { LinkedArtViewer } from './src/index.js';
       import './src/web-component.js';
-      import gettySample from './public/sample-getty.json';
+      import gettySample from './src/sample-getty.json';
+      import demoLogoUrl from './src/assets/micropasts-logo.webp';
 
       const PRESETS = {
         getty: gettySample,
@@ -371,7 +392,7 @@
       };
 
       const DEMO_LOGO = {
-        src: './micropasts-logo.webp',
+        src: demoLogoUrl,
         alt: 'MicroPasts',
         href: 'https://micropasts.org/',
         width: 32,
@@ -381,6 +402,7 @@
       const configState = {
         preset: 'getty',
         theme: 'dark',
+        locale: 'en',
         layout: 'force',
         accent: 'indigo',
         surfacePreset: 'default',
@@ -388,6 +410,7 @@
         radius: '0.75rem',
         showUrlInput: true,
         showLogo: true,
+        showLocaleSelector: true,
         modal: false,
         codeTab: 'js',
       };
@@ -423,17 +446,30 @@
           data: currentPayload,
           url: currentPayload.id || '',
           theme: configState.theme,
+          locale: configState.locale,
+          showLocaleSelector: configState.showLocaleSelector,
           accent: configState.accent,
           layout: configState.layout,
           themeTokens: buildActiveTokens(),
           logo: configState.showLogo ? DEMO_LOGO : null,
           showUrlInput: configState.showUrlInput,
           height: configState.height,
+          onLocaleChange: (nextLocale) => {
+            if (configState.locale !== nextLocale) {
+              configState.locale = nextLocale;
+              document.getElementById('cfg-locale').value = nextLocale;
+              shadowEl.setAttribute('locale', nextLocale);
+              modalViewer.setLocale(nextLocale);
+              renderCodeOutput();
+            }
+          },
         });
       }
 
       function syncShadowViewer() {
         shadowEl.setAttribute('theme', configState.theme);
+        shadowEl.setAttribute('locale', configState.locale);
+        shadowEl.setAttribute('show-locale-selector', String(configState.showLocaleSelector));
         shadowEl.setAttribute('accent', configState.accent);
         shadowEl.setAttribute('layout', configState.layout);
         shadowEl.setAttribute('height', configState.height);
@@ -466,6 +502,8 @@
             `const viewer = new LinkedArtViewer('#viewer', {`,
             `  url: '${url}',`,
             `  theme: '${configState.theme}',`,
+            `  locale: '${configState.locale}',`,
+            `  showLocaleSelector: ${configState.showLocaleSelector},`,
             `  accent: '${configState.accent}',`,
             `  layout: '${configState.layout}',`,
             `  showUrlInput: ${configState.showUrlInput},`,
@@ -490,6 +528,8 @@
           const attrs = [
             `  url="${url}"`,
             `  theme="${configState.theme}"`,
+            `  locale="${configState.locale}"`,
+            ...(configState.showLocaleSelector ? [`  show-locale-selector="true"`] : []),
             `  accent="${configState.accent}"`,
             `  layout="${configState.layout}"`,
             `  show-url-input="${configState.showUrlInput}"`,
@@ -532,6 +572,8 @@
           const opts = [
             `      url: '${url}',`,
             `      theme: '${configState.theme}',`,
+            `      locale: '${configState.locale}',`,
+            ...(configState.showLocaleSelector ? [`      showLocaleSelector: true,`] : []),
             `      accent: '${configState.accent}',`,
             `      layout: '${configState.layout}',`,
             `      showUrlInput: ${configState.showUrlInput},`,
@@ -568,6 +610,8 @@
           const opts = [
             `    url: '${url}',`,
             `    theme: '${configState.theme}',`,
+            `    locale: '${configState.locale}',`,
+            ...(configState.showLocaleSelector ? [`    showLocaleSelector: true,`] : []),
             `    accent: '${configState.accent}',`,
             `    layout: '${configState.layout}',`,
             `    showUrlInput: ${configState.showUrlInput},`,
@@ -631,11 +675,13 @@
           mountInlineViewer();
         } else {
           inlineViewer.setTheme(configState.theme);
+          inlineViewer.setLocale(configState.locale);
           inlineViewer.setAccent(configState.accent);
           inlineViewer.setLayout(configState.layout);
           inlineViewer.setThemeTokens(buildActiveTokens());
           inlineViewer.setLogo(configState.showLogo ? DEMO_LOGO : null);
         }
+        modalViewer.setLocale(configState.locale);
         syncShadowViewer();
         renderCodeOutput();
       }
@@ -648,6 +694,17 @@
         statusEl.textContent = node
           ? `lav-select: ${node.type} — ${node.label}`
           : 'lav-select: (cleared)';
+      });
+
+      shadowEl.addEventListener('lav-locale-change', (event) => {
+        const nextLocale = event.detail;
+        if (nextLocale && configState.locale !== nextLocale) {
+          configState.locale = nextLocale;
+          document.getElementById('cfg-locale').value = nextLocale;
+          inlineViewer?.setLocale(nextLocale);
+          modalViewer.setLocale(nextLocale);
+          renderCodeOutput();
+        }
       });
 
       function loadPayloadIntoAll(payload) {
@@ -670,6 +727,16 @@
       document.getElementById('cfg-theme').addEventListener('change', (e) => {
         configState.theme = e.target.value;
         applyAll(false);
+      });
+
+      document.getElementById('cfg-locale').addEventListener('change', (e) => {
+        configState.locale = e.target.value;
+        applyAll(false);
+      });
+
+      document.getElementById('cfg-show-locale').addEventListener('change', (e) => {
+        configState.showLocaleSelector = e.target.checked;
+        applyAll(true);
       });
 
       document.getElementById('cfg-layout').addEventListener('change', (e) => {

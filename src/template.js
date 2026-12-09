@@ -69,7 +69,16 @@ export function renderInlineWrapper(height) {
   `;
 }
 
-export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
+export function renderViewerShell({
+  showUrlInput,
+  currentUrl,
+  modal,
+  logo,
+  locale = 'en',
+  showLocaleSelector = false,
+  locales = [],
+  t = (k) => k,
+}) {
   const urlInputHtml = showUrlInput
     ? `
       <form data-el="url-form" class="flex items-center gap-1.5 flex-1 max-w-md mx-2">
@@ -77,20 +86,39 @@ export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
           type="url"
           data-el="url-input"
           value="${escapeHtml(currentUrl)}"
-          placeholder="https://linked.art/example/object/0.json"
-          aria-label="Linked Art JSON-LD URL"
+          placeholder="${escapeHtml(t('urlPlaceholder'))}"
+          aria-label="${escapeHtml(t('urlInputAria'))}"
           class="w-full px-2.5 py-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
         />
         <button type="submit" class="px-2.5 py-1 text-xs font-medium rounded bg-indigo-600 hover:bg-indigo-500 text-white transition shrink-0">
-          Load
+          ${escapeHtml(t('loadBtn'))}
         </button>
       </form>
     `
     : '';
 
+  const localeSelectHtml =
+    showLocaleSelector && locales.length
+      ? `
+      <select
+        data-el="locale-select"
+        aria-label="${escapeHtml(t('languageSelectAria'))}"
+        title="${escapeHtml(t('languageSelectAria'))}"
+        class="px-2 py-1 text-xs font-medium rounded text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+      >
+        ${locales
+          .map(
+            (loc) =>
+              `<option value="${escapeHtml(loc.code)}"${loc.code === locale ? ' selected' : ''}>${escapeHtml(loc.nativeLabel)}</option>`
+          )
+          .join('')}
+      </select>
+    `
+      : '';
+
   const closeBtnHtml = modal
     ? `
-      <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition ml-1" title="Close" aria-label="Close modal">
+      <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition ml-1" title="${escapeHtml(t('closeBtn'))}" aria-label="${escapeHtml(t('closeBtn'))}">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -106,7 +134,7 @@ export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
       <div class="flex items-center gap-2.5">
         <span data-el="logo-slot" class="inline-flex items-center empty:hidden">${logoHtml}</span>
         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-          Linked Art Graph
+          ${escapeHtml(t('brandBadge'))}
         </span>
         <span data-el="context-url" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[180px] hidden xl:inline"></span>
       </div>
@@ -115,24 +143,26 @@ export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
 
       <!-- Actions & Toggles -->
       <div class="flex flex-wrap items-center gap-1.5">
-        <div role="tablist" aria-label="Viewer modes" class="inline-flex rounded-md bg-slate-200/80 dark:bg-slate-900 p-0.5 border border-slate-300 dark:border-slate-700">
-          <button type="button" role="tab" data-mode="graph" class="px-2.5 py-1 text-xs font-medium rounded transition flex items-center gap-1">Graph</button>
-          <button type="button" role="tab" data-mode="tree" class="px-2.5 py-1 text-xs font-medium rounded transition">Tree</button>
-          <button type="button" role="tab" data-mode="raw" class="px-2.5 py-1 text-xs font-medium rounded transition">JSON</button>
-          <button type="button" role="tab" data-mode="triples" class="px-2.5 py-1 text-xs font-medium rounded transition">N-Quads</button>
-          <button type="button" role="tab" data-mode="turtle" class="px-2.5 py-1 text-xs font-medium rounded transition">Turtle</button>
+        <div role="tablist" aria-label="${escapeHtml(t('modesAria'))}" class="inline-flex rounded-md bg-slate-200/80 dark:bg-slate-900 p-0.5 border border-slate-300 dark:border-slate-700">
+          <button type="button" role="tab" data-mode="graph" class="px-2.5 py-1 text-xs font-medium rounded transition flex items-center gap-1">${escapeHtml(t('modeGraph'))}</button>
+          <button type="button" role="tab" data-mode="tree" class="px-2.5 py-1 text-xs font-medium rounded transition">${escapeHtml(t('modeTree'))}</button>
+          <button type="button" role="tab" data-mode="raw" class="px-2.5 py-1 text-xs font-medium rounded transition">${escapeHtml(t('modeJson'))}</button>
+          <button type="button" role="tab" data-mode="triples" class="px-2.5 py-1 text-xs font-medium rounded transition">${escapeHtml(t('modeNQuads'))}</button>
+          <button type="button" role="tab" data-mode="turtle" class="px-2.5 py-1 text-xs font-medium rounded transition">${escapeHtml(t('modeTurtle'))}</button>
         </div>
 
         <button type="button" data-action="copy" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded transition">
-          Copy JSON
+          ${escapeHtml(t('copyFormat', { format: t('modeJson') }))}
         </button>
 
-        <button type="button" data-action="download" title="Download active serialization" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded transition">
-          Download
+        <button type="button" data-action="download" title="${escapeHtml(t('downloadTitle'))}" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded transition">
+          ${escapeHtml(t('downloadBtn'))}
         </button>
+
+        ${localeSelectHtml}
 
         <!-- Light / Dark Theme Toggle -->
-        <button type="button" data-action="toggle-theme" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode" class="p-1.5 rounded text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 transition">
+        <button type="button" data-action="toggle-theme" title="${escapeHtml(t('toggleThemeTitle'))}" aria-label="${escapeHtml(t('toggleThemeTitle'))}" class="p-1.5 rounded text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 transition">
           <svg data-el="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
@@ -157,20 +187,20 @@ export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
         <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10" />
         </svg>
-        <span>Legend &amp; Filters</span>
+        <span>${escapeHtml(t('legendBtn'))}</span>
         <span data-el="filter-count-badge" class="hidden px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[10px] font-bold">0</span>
       </button>
 
       <span data-el="graph-stats" class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline"></span>
 
-      <button type="button" data-action="clear-filters" class="hidden px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition">Reset Filters</button>
+      <button type="button" data-action="clear-filters" class="hidden px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition">${escapeHtml(t('resetFilters'))}</button>
 
-      <div class="ml-auto flex items-center gap-2">
+      <div class="ms-auto flex items-center gap-2">
         <input
           type="search"
           data-el="graph-search"
-          placeholder="Search nodes…"
-          aria-label="Search graph nodes"
+          placeholder="${escapeHtml(t('searchNodesPlaceholder'))}"
+          aria-label="${escapeHtml(t('searchNodesAria'))}"
           class="w-36 sm:w-48 px-2 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
         />
       </div>
@@ -184,18 +214,18 @@ export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
-        <span data-el="loading-text" class="text-sm font-medium">Resolving Linked Art data...</span>
+        <span data-el="loading-text" class="text-sm font-medium">${escapeHtml(t('loadingDefault'))}</span>
       </div>
 
       <!-- Empty State -->
       <div data-el="empty-state" class="flex flex-col items-center justify-center h-full text-slate-500 dark:text-slate-400 text-sm p-6 text-center">
-        <p class="font-medium">No Linked Art JSON-LD loaded</p>
-        <p class="text-xs mt-1">Enter a Linked Art URL above or pass data programmatically via <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">setData()</code>.</p>
+        <p class="font-medium">${escapeHtml(t('emptyTitle'))}</p>
+        <p class="text-xs mt-1">${escapeHtml(t('emptyHint'))} <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">setData()</code>.</p>
       </div>
 
       <!-- Error State -->
       <div data-el="error-box" class="hidden m-6 p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300">
-        <p class="font-bold text-sm">Error loading Linked Art payload</p>
+        <p class="font-bold text-sm">${escapeHtml(t('errorTitle'))}</p>
         <p data-el="error-text" class="text-xs mt-1"></p>
       </div>
 
@@ -207,28 +237,28 @@ export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
         id="lav-legend-drawer"
         part="legend-drawer"
         data-el="legend-drawer"
-        aria-label="Linked Art entity legend and filters"
-        class="hidden lav-scroll absolute left-3 top-3 bottom-14 z-10 w-80 max-w-[calc(100%-1.5rem)] overflow-y-auto bg-white/95 dark:bg-slate-950/95 border border-slate-200 dark:border-slate-700/80 rounded-lg p-4 shadow-2xl backdrop-blur-xs text-xs leading-relaxed"
+        aria-label="${escapeHtml(t('legendDrawerAria'))}"
+        class="hidden lav-scroll absolute start-3 top-3 bottom-14 z-10 w-80 max-w-[calc(100%-1.5rem)] overflow-y-auto bg-white/95 dark:bg-slate-950/95 border border-slate-200 dark:border-slate-700/80 rounded-lg p-4 shadow-2xl backdrop-blur-xs text-xs leading-relaxed"
       ></aside>
 
       <!-- Floating Graph Controls Toolbar -->
-      <div data-el="graph-toolbar" class="hidden absolute left-3 bottom-3 z-10 flex flex-wrap items-center gap-1 p-1 rounded-lg bg-white/90 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-700/80 shadow-lg backdrop-blur-xs text-[11px]">
-        <button type="button" data-action="zoom-in" title="Zoom in" aria-label="Zoom in" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">+</button>
-        <button type="button" data-action="zoom-out" title="Zoom out" aria-label="Zoom out" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">−</button>
-        <button type="button" data-action="zoom-fit" title="Fit graph to view" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">Fit</button>
-        <button type="button" data-action="reset-layout" title="Reset graph layout" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">Reset</button>
+      <div data-el="graph-toolbar" class="hidden absolute start-3 bottom-3 z-10 flex flex-wrap items-center gap-1 p-1 rounded-lg bg-white/90 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-700/80 shadow-lg backdrop-blur-xs text-[11px]">
+        <button type="button" data-action="zoom-in" title="${escapeHtml(t('zoomIn'))}" aria-label="${escapeHtml(t('zoomIn'))}" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">+</button>
+        <button type="button" data-action="zoom-out" title="${escapeHtml(t('zoomOut'))}" aria-label="${escapeHtml(t('zoomOut'))}" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">−</button>
+        <button type="button" data-action="zoom-fit" title="${escapeHtml(t('zoomFitTitle'))}" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">${escapeHtml(t('zoomFit'))}</button>
+        <button type="button" data-action="reset-layout" title="${escapeHtml(t('resetLayoutTitle'))}" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">${escapeHtml(t('resetLayout'))}</button>
         <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
-        <button type="button" data-action="toggle-layout" title="Switch between Force and Radial Tree layout" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-medium">Layout: Force</button>
+        <button type="button" data-action="toggle-layout" title="${escapeHtml(t('toggleLayoutTitle'))}" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-medium">${escapeHtml(t('layoutForce'))}</button>
         <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
-        <button type="button" data-action="export-svg" title="Download graph as SVG" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">SVG</button>
-        <button type="button" data-action="export-png" title="Download graph as PNG" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">PNG</button>
+        <button type="button" data-action="export-svg" title="${escapeHtml(t('exportSvgTitle'))}" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">SVG</button>
+        <button type="button" data-action="export-png" title="${escapeHtml(t('exportPngTitle'))}" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">PNG</button>
       </div>
 
       <!-- Node Inspector Drawer -->
-      <div part="inspector" data-el="inspector" class="hidden lav-scroll absolute right-4 top-4 z-10 w-96 max-w-[calc(100%-2rem)] max-h-[85%] overflow-y-auto bg-white/95 dark:bg-slate-950/95 border border-slate-200 dark:border-slate-700/80 rounded-lg p-5 shadow-2xl backdrop-blur-xs text-xs leading-relaxed"></div>
+      <div part="inspector" data-el="inspector" class="hidden lav-scroll absolute end-4 top-4 z-10 w-96 max-w-[calc(100%-2rem)] max-h-[85%] overflow-y-auto bg-white/95 dark:bg-slate-950/95 border border-slate-200 dark:border-slate-700/80 rounded-lg p-5 shadow-2xl backdrop-blur-xs text-xs leading-relaxed"></div>
 
       <!-- Raw JSON View -->
-      <div data-el="view-raw" class="hidden lav-scroll h-full overflow-auto p-6 font-mono text-xs text-emerald-700 dark:text-emerald-400 bg-white dark:bg-slate-950">
+      <div data-el="view-raw" dir="ltr" class="hidden lav-scroll h-full overflow-auto p-6 font-mono text-xs text-emerald-700 dark:text-emerald-400 bg-white dark:bg-slate-950">
         <pre data-el="raw-pre"></pre>
       </div>
 
@@ -236,12 +266,12 @@ export function renderViewerShell({ showUrlInput, currentUrl, modal, logo }) {
       <div data-el="view-tree" class="hidden lav-scroll h-full overflow-auto p-6 font-mono text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 select-text">
         <div class="pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
           <div class="flex items-center gap-2">
-            <button type="button" data-action="expand-tree" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">Expand All</button>
-            <button type="button" data-action="collapse-tree" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">Collapse All</button>
+            <button type="button" data-action="expand-tree" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">${escapeHtml(t('expandAll'))}</button>
+            <button type="button" data-action="collapse-tree" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">${escapeHtml(t('collapseAll'))}</button>
           </div>
-          <span>Click chevrons or item badges to toggle nodes</span>
+          <span>${escapeHtml(t('treeHint'))}</span>
         </div>
-        <div data-el="tree-root" class="space-y-0.5 font-mono"></div>
+        <div data-el="tree-root" dir="ltr" class="space-y-0.5 font-mono"></div>
       </div>
 
       <!-- N-Quads View -->

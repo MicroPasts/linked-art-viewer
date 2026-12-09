@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internationalisation — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="@micropasts/linked-art-viewer ships with the same 10 built-in languages as @micropasts/chrono-manifest, with automatic BCP-47 normalisation (fr-CA → fr, cy-GB → cy, ar-EG → ar), au" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./internationalisation.html" aria-current="page">Internationalisation</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>Internationalisation (i18n)</h1>
+        
+        <p><code>@micropasts/linked-art-viewer</code> ships with the same <strong>10 built-in languages</strong> as <code>@micropasts/chrono-manifest</code>, with automatic BCP-47 normalisation (<code>fr-CA</code> → <code>fr</code>, <code>cy-GB</code> → <code>cy</code>, <code>ar-EG</code> → <code>ar</code>), automatic right-to-left (<code>dir=&quot;rtl&quot;</code>) layout mirroring for Arabic, and runtime locale synchronisation.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Code</th><th scope="col">Language</th><th scope="col">Native Label</th><th scope="col">Direction</th></tr></thead><tbody><tr><td><code>en</code></td><td>English</td><td>English</td><td><code>ltr</code></td></tr><tr><td><code>fr</code></td><td>French</td><td>Français</td><td><code>ltr</code></td></tr><tr><td><code>de</code></td><td>German</td><td>Deutsch</td><td><code>ltr</code></td></tr><tr><td><code>es</code></td><td>Spanish</td><td>Español</td><td><code>ltr</code></td></tr><tr><td><code>it</code></td><td>Italian</td><td>Italiano</td><td><code>ltr</code></td></tr><tr><td><code>cy</code></td><td>Welsh</td><td>Cymraeg</td><td><code>ltr</code></td></tr><tr><td><code>ar</code></td><td>Arabic</td><td>العربية</td><td><code>rtl</code></td></tr><tr><td><code>nl</code></td><td>Dutch</td><td>Nederlands</td><td><code>ltr</code></td></tr><tr><td><code>pt</code></td><td>Portuguese</td><td>Português</td><td><code>ltr</code></td></tr><tr><td><code>el</code></td><td>Greek</td><td>Ελληνικά</td><td><code>ltr</code></td></tr></tbody></table></div>
+<h3 id="synchronising-with-chronomanifest-or-any-host-app">Synchronising with ChronoManifest (or any Host App)<a class="heading-anchor" href="#synchronising-with-chronomanifest-or-any-host-app" aria-label="Link to Synchronising with ChronoManifest (or any Host App)">#</a></h3>
+<p>Pass <code>locale</code> at construction time and call <code>viewer.setLocale(locale)</code> whenever your host application&#39;s language changes (for example, inside <code>LinkedArtStagePane.tsx</code> or <code>ProvenanceDrawer.tsx</code> in <code>@micropasts/chrono-manifest</code>):</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy javascript code snippet">Copy</button></div><pre tabindex="0"><code class="language-javascript">import { LinkedArtViewer, registerLocale } from &#39;@micropasts/linked-art-viewer&#39;;
+
+const viewer = new LinkedArtViewer(&#39;#viewer&#39;, {
+  data: record,
+  locale: &#39;cy&#39;, // or &#39;auto&#39; to detect from navigator.languages
+  showLocaleSelector: false, // set true to show an in-header language dropdown
+  onLocaleChange: (nextLocale) =&gt; {
+    console.log(&#39;Viewer locale changed to:&#39;, nextLocale);
+  },
+});
+
+// Sync dynamically when the host app switches language (e.g. from ChronoManifest)
+viewer.setLocale(&#39;ar&#39;); // Switches all UI text to Arabic and applies dir=&quot;rtl&quot;
+
+// Register a custom language at runtime (falls back to English for omitted keys)
+registerLocale(&#39;ja&#39;, { modeGraph: &#39;グラフ&#39;, modeTree: &#39;ツリー&#39; }, { label: &#39;Japanese&#39;, nativeLabel: &#39;日本語&#39;, dir: &#39;ltr&#39; });</code></pre></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./css-theming-design-tokens.html"><span class="pager-dir">← Previous</span><span class="pager-title">CSS Theming &amp; Design Tokens</span></a><a class="pager-link next" href="./configuration-options-api.html"><span class="pager-dir">Next →</span><span class="pager-title">Configuration Options &amp; API</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-3"><a href="#synchronising-with-chronomanifest-or-any-host-app">Synchronising with ChronoManifest (or any Host App)</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
+</html>

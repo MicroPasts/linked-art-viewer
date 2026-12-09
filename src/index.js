@@ -17,6 +17,19 @@ import { renderTreeHtml, formatNQuads, formatTurtle, escapeHtml, sanitizeHtml, s
 import { renderModalWrapper, renderInlineWrapper, renderViewerShell, renderLogoHtml } from './template.js';
 import { LAV_ACCENT_PRESETS, isLavAccentPreset, resolveLavThemeStyles } from './theme.js';
 import { convertToNQuads, nquadsToTurtle, createLinkedArtDocumentLoader, BUNDLED_LINKED_ART_CONTEXT } from './rdf.js';
+import {
+  BUILTIN_LAV_LOCALES,
+  LAV_LOCALE_STORAGE_KEY,
+  registerLocale,
+  getRegisteredLocales,
+  normalizeLocaleCode,
+  detectBrowserLocale,
+  getLocaleInfo,
+  getLocaleDirection,
+  resolveMessages,
+  formatMessage,
+  createTranslator,
+} from './i18n/index.js';
 
 export {
   LAV_ACCENT_PRESETS,
@@ -32,18 +45,29 @@ export {
   BUNDLED_LINKED_ART_CONTEXT,
   sanitizeHtml,
   sanitizeUrl,
+  BUILTIN_LAV_LOCALES,
+  LAV_LOCALE_STORAGE_KEY,
+  registerLocale,
+  getRegisteredLocales,
+  normalizeLocaleCode,
+  detectBrowserLocale,
+  getLocaleInfo,
+  getLocaleDirection,
+  resolveMessages,
+  formatMessage,
+  createTranslator,
 };
 
 const LEGEND_CATEGORIES = [
   {
     id: 'object',
-    label: 'Objects & Collections',
+    labelKey: 'catObject',
     color: '#f59e0b',
     types: ['HumanMadeObject', 'Set', 'Collection', 'PhysicalThing', 'PhysicalFeature'],
   },
   {
     id: 'event',
-    label: 'Events & Provenance',
+    labelKey: 'catEvent',
     color: '#a855f7',
     types: [
       'Production',
@@ -75,55 +99,55 @@ const LEGEND_CATEGORIES = [
   },
   {
     id: 'timespan',
-    label: 'TimeSpans',
+    labelKey: 'catTimeSpan',
     color: '#818cf8',
     types: ['TimeSpan'],
   },
   {
     id: 'actor',
-    label: 'Actors',
+    labelKey: 'catActor',
     color: '#3b82f6',
     types: ['Person', 'Group', 'Actor'],
   },
   {
     id: 'place',
-    label: 'Places',
+    labelKey: 'catPlace',
     color: '#10b981',
     types: ['Place'],
   },
   {
     id: 'type',
-    label: 'Types & Languages',
+    labelKey: 'catType',
     color: '#ec4899',
     types: ['Type', 'Language', 'Concept'],
   },
   {
     id: 'material',
-    label: 'Materials',
+    labelKey: 'catMaterial',
     color: '#fb923c',
     types: ['Material'],
   },
   {
     id: 'dimension',
-    label: 'Measurements & Currency',
+    labelKey: 'catDimension',
     color: '#06b6d4',
     types: ['Dimension', 'MeasurementUnit', 'MonetaryAmount', 'Currency'],
   },
   {
     id: 'text',
-    label: 'Texts & Identifiers',
+    labelKey: 'catText',
     color: '#14b8a6',
     types: ['LinguisticObject', 'Name', 'Identifier', 'InformationObject', 'PropositionalObject'],
   },
   {
     id: 'visual',
-    label: 'Visual & Digital',
+    labelKey: 'catVisual',
     color: '#f43f5e',
     types: ['VisualItem', 'DigitalObject', 'DigitalService'],
   },
   {
     id: 'rights',
-    label: 'Rights & Phases',
+    labelKey: 'catRights',
     color: '#ef4444',
     types: ['Right', 'Phase'],
   },
@@ -143,6 +167,11 @@ export class LinkedArtViewer {
       throw new Error('LinkedArtViewer: Target container element not found.');
     }
 
+    const resolvedLocale =
+      options.locale === 'auto'
+        ? detectBrowserLocale()
+        : normalizeLocaleCode(options.locale) || 'en';
+
     this.options = {
       url: options.url || '',
       data: options.data || null,
@@ -151,9 +180,12 @@ export class LinkedArtViewer {
       themeTokens: options.themeTokens || null,
       customCss: options.customCss || '',
       logo: options.logo || null,
+      locale: resolvedLocale,
+      messages: options.messages || null,
+      showLocaleSelector: options.showLocaleSelector ?? false,
       layout: options.layout === 'radial' ? 'radial' : 'force',
       modal: options.modal ?? false,
-      buttonText: options.buttonText || 'View Linked Art JSON-LD',
+      buttonText: options.buttonText || '',
       showUrlInput: options.showUrlInput ?? true,
       fetchOptions: options.fetchOptions || {},
       resolveUri: typeof options.resolveUri === 'function' ? options.resolveUri : null,
@@ -161,6 +193,7 @@ export class LinkedArtViewer {
       onNodeSelect: typeof options.onNodeSelect === 'function' ? options.onNodeSelect : null,
       onModeChange: typeof options.onModeChange === 'function' ? options.onModeChange : null,
       onThemeChange: typeof options.onThemeChange === 'function' ? options.onThemeChange : null,
+      onLocaleChange: typeof options.onLocaleChange === 'function' ? options.onLocaleChange : null,
       onDataLoad: typeof options.onDataLoad === 'function' ? options.onDataLoad : null,
       onError: typeof options.onError === 'function' ? options.onError : null,
     };
@@ -187,9 +220,13 @@ export class LinkedArtViewer {
       themeTokens: this.options.themeTokens,
       customCss: this.options.customCss,
       logo: this.options.logo,
+      locale: resolvedLocale,
+      messages: this.options.messages,
       currentUrl: this.options.url,
       expandStatus: null,
     };
+
+    this.t = createTranslator(this.state.locale, this.state.messages);
 
     this._simulation = null;
     this._svg = null;
@@ -215,11 +252,13 @@ export class LinkedArtViewer {
   mount() {
     this.wrapper = document.createElement('div');
     this.wrapper.className = this.state.theme === 'dark' ? 'lav-root dark' : 'lav-root';
+    this.applyLocaleAttributes();
     this.container.innerHTML = '';
     this.container.appendChild(this.wrapper);
 
+    const btnText = this.options.buttonText || this.t('modalDefaultButton');
     this.wrapper.innerHTML = this.options.modal
-      ? renderModalWrapper(this.options.buttonText)
+      ? renderModalWrapper(btnText)
       : renderInlineWrapper(this.options.height);
 
     this.customStyleEl = document.createElement('style');
@@ -231,6 +270,12 @@ export class LinkedArtViewer {
     this.applyCustomCss();
     this.renderShell();
     this.bindEvents();
+  }
+
+  applyLocaleAttributes() {
+    if (!this.wrapper) return;
+    this.wrapper.setAttribute('lang', this.state.locale);
+    this.wrapper.setAttribute('dir', getLocaleDirection(this.state.locale));
   }
 
   applyThemeStyles() {
@@ -274,10 +319,53 @@ export class LinkedArtViewer {
       currentUrl: this.state.currentUrl,
       modal: this.options.modal,
       logo: this.state.logo,
+      locale: this.state.locale,
+      showLocaleSelector: this.options.showLocaleSelector,
+      locales: getRegisteredLocales(),
+      t: this.t,
     });
 
+    const searchInput = this.shell.querySelector('[data-el="graph-search"]');
+    if (searchInput && this.state.searchQuery) {
+      searchInput.value = this.state.searchQuery;
+    }
+
+    const contextEl = this.shell.querySelector('[data-el="context-url"]');
+    if (contextEl && this.state.data && typeof this.state.data['@context'] === 'string') {
+      contextEl.textContent = this.state.data['@context'];
+    }
+
+    this.bindShellEvents();
     this.updateModeButtons();
     this.updateLayoutButton();
+    this.updateFilterPills();
+  }
+
+  bindShellEvents() {
+    const searchInput = this.shell.querySelector('[data-el="graph-search"]');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.setSearchQuery(e.target.value || '');
+      });
+    }
+
+    const localeSelect = this.shell.querySelector('[data-el="locale-select"]');
+    if (localeSelect) {
+      localeSelect.addEventListener('change', (e) => {
+        this.setLocale(e.target.value);
+      });
+    }
+
+    const urlForm = this.shell.querySelector('[data-el="url-form"]');
+    if (urlForm) {
+      urlForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = this.shell.querySelector('[data-el="url-input"]');
+        if (input && input.value.trim()) {
+          this.loadUrl(input.value.trim());
+        }
+      });
+    }
   }
 
   bindEvents() {
@@ -315,7 +403,7 @@ export class LinkedArtViewer {
           if (val && navigator.clipboard) {
             navigator.clipboard.writeText(val);
             const prev = actionEl.textContent;
-            actionEl.textContent = 'Copied!';
+            actionEl.textContent = this.t('copied');
             setTimeout(() => {
               actionEl.textContent = prev;
             }, 1500);
@@ -358,24 +446,6 @@ export class LinkedArtViewer {
         }
       }
     });
-
-    const searchInput = this.shell.querySelector('[data-el="graph-search"]');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        this.setSearchQuery(e.target.value || '');
-      });
-    }
-
-    const urlForm = this.shell.querySelector('[data-el="url-form"]');
-    if (urlForm) {
-      urlForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = this.shell.querySelector('[data-el="url-input"]');
-        if (input && input.value.trim()) {
-          this.loadUrl(input.value.trim());
-        }
-      });
-    }
 
     if (this.options.modal) {
       this._onKeyDown = (e) => {
@@ -472,6 +542,53 @@ export class LinkedArtViewer {
     }
   }
 
+  getLocale() {
+    return this.state.locale;
+  }
+
+  setLocale(locale) {
+    const next =
+      locale === 'auto'
+        ? detectBrowserLocale()
+        : normalizeLocaleCode(locale) || 'en';
+    const changed = this.state.locale !== next;
+    this.state.locale = next;
+    this.t = createTranslator(this.state.locale, this.state.messages);
+    this.applyLocaleAttributes();
+    this._refreshLocalizedUi();
+    if (changed) {
+      this.options.onLocaleChange?.(this.state.locale);
+    }
+  }
+
+  setMessages(overrides) {
+    this.state.messages = overrides && typeof overrides === 'object' ? { ...overrides } : null;
+    this.t = createTranslator(this.state.locale, this.state.messages);
+    this._refreshLocalizedUi();
+  }
+
+  _refreshLocalizedUi() {
+    if (this.options.modal && !this.options.buttonText) {
+      const triggerBtn = this.wrapper.querySelector('[data-action="open-modal"]');
+      if (triggerBtn) {
+        const iconSvg = triggerBtn.querySelector('svg');
+        triggerBtn.textContent = '';
+        if (iconSvg) triggerBtn.appendChild(iconSvg);
+        triggerBtn.appendChild(document.createTextNode(' ' + this.t('modalDefaultButton')));
+      }
+    }
+
+    this.renderShell();
+    if (this.state.data) {
+      this.shell.querySelector('[data-el="empty-state"]')?.classList.add('hidden');
+      this.setMode(this.state.viewMode);
+      this.renderInspector();
+    }
+    if (this.state.error) {
+      this.setError(this.state.error);
+    }
+  }
+
   setLayout(layout) {
     this.state.layout = layout === 'radial' ? 'radial' : 'force';
     this.updateLayoutButton();
@@ -483,7 +600,7 @@ export class LinkedArtViewer {
   updateLayoutButton() {
     const btn = this.shell.querySelector('[data-action="toggle-layout"]');
     if (btn) {
-      btn.textContent = `Layout: ${this.state.layout === 'radial' ? 'Radial' : 'Force'}`;
+      btn.textContent = this.state.layout === 'radial' ? this.t('layoutRadial') : this.t('layoutForce');
     }
   }
 
@@ -492,7 +609,7 @@ export class LinkedArtViewer {
     const urlInput = this.shell.querySelector('[data-el="url-input"]');
     if (urlInput) urlInput.value = url;
 
-    this.setLoading(true, 'Fetching Linked Art JSON-LD...');
+    this.setLoading(true, this.t('loadingFetch'));
     this.setError(null);
 
     try {
@@ -511,7 +628,7 @@ export class LinkedArtViewer {
       const json = await response.json();
       this.setData(json);
     } catch (err) {
-      this.setError(err.message || 'Failed to fetch Linked Art data.');
+      this.setError(err.message || this.t('errorFetchFailed'));
     } finally {
       this.setLoading(false);
     }
@@ -548,7 +665,7 @@ export class LinkedArtViewer {
       this.setMode(this.state.viewMode);
       this.options.onDataLoad?.(parsed);
     } catch (err) {
-      this.setError('Invalid JSON-LD payload provided: ' + err.message);
+      this.setError(this.t('errorInvalidPayload', { message: err.message }));
     }
   }
 
@@ -609,7 +726,7 @@ export class LinkedArtViewer {
    */
   async expandUri(uri) {
     if (!uri || !this.state.graph) return;
-    this.state.expandStatus = { state: 'loading', message: 'Fetching linked resource…' };
+    this.state.expandStatus = { state: 'loading', message: this.t('expandFetching') };
     this.renderInspector();
 
     try {
@@ -667,8 +784,11 @@ export class LinkedArtViewer {
         state: 'success',
         message:
           merged.addedNodes > 0
-            ? `Merged ${merged.addedNodes} new ${merged.addedNodes === 1 ? 'entity' : 'entities'} into graph.`
-            : 'Resource loaded (all entities were already in graph).',
+            ? this.t('expandMerged', {
+                count: merged.addedNodes,
+                entityWord: merged.addedNodes === 1 ? this.t('expandEntitySingular') : this.t('expandEntityPlural'),
+              })
+            : this.t('expandAlreadyLoaded'),
       };
       this.renderGraph();
       this.renderInspector();
@@ -677,9 +797,7 @@ export class LinkedArtViewer {
       const isCorsLike = /load failed|failed to fetch|networkerror/i.test(reason);
       this.state.expandStatus = {
         state: 'error',
-        message: isCorsLike
-          ? 'Blocked by remote host CORS policy. Open the URI directly or configure a custom resolveUri() proxy.'
-          : `Could not dereference URI (${reason}).`,
+        message: isCorsLike ? this.t('expandCorsBlocked') : this.t('expandFailed', { reason }),
       };
       this.renderInspector();
     }
@@ -746,7 +864,7 @@ export class LinkedArtViewer {
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-100 text-[11px]">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${escapeHtml(swatchColor)}"></span>
-              ${escapeHtml(cat.label)}
+              ${escapeHtml(this.t(cat.labelKey))}
             </span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
               count > 0
@@ -765,7 +883,7 @@ export class LinkedArtViewer {
                 }">${escapeHtml(t)}${tc > 0 ? ` (${tc})` : ''}</span>`;
               })
               .join('')}
-            ${moreCount > 0 ? `<span class="text-[9.5px] text-slate-400 dark:text-slate-500">+${moreCount} more</span>` : ''}
+            ${moreCount > 0 ? `<span class="text-[9.5px] text-slate-400 dark:text-slate-500">${escapeHtml(this.t('legendMoreCount', { count: moreCount }))}</span>` : ''}
           </div>
         </button>
       `;
@@ -774,10 +892,10 @@ export class LinkedArtViewer {
     drawer.innerHTML = `
       <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100">Linked Art Entity Legend</h4>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400">Click categories to filter the graph</p>
+          <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100">${escapeHtml(this.t('legendDrawerTitle'))}</h4>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(this.t('legendDrawerSubtitle'))}</p>
         </div>
-        <button type="button" data-action="close-legend" aria-label="Close legend drawer" class="text-slate-400 hover:text-slate-800 dark:hover:text-white transition p-1">
+        <button type="button" data-action="close-legend" aria-label="${escapeHtml(this.t('legendCloseAria'))}" class="text-slate-400 hover:text-slate-800 dark:hover:text-white transition p-1">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -789,10 +907,10 @@ export class LinkedArtViewer {
       </div>
 
       <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-[10.5px] text-slate-600 dark:text-slate-400">
-        <div class="font-semibold uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">Node Indicators</div>
-        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span> Green corner dot: WKT geographic coordinates</div>
-        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span> Rose corner dot: Visual / image preview</div>
-        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span> Indigo corner dot: Attached TimeSpan</div>
+        <div class="font-semibold uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(this.t('nodeIndicatorsHeading'))}</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span> ${escapeHtml(this.t('indicatorCoords'))}</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span> ${escapeHtml(this.t('indicatorVisual'))}</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span> ${escapeHtml(this.t('indicatorTimeSpan'))}</div>
       </div>
     `;
   }
@@ -1065,8 +1183,12 @@ export class LinkedArtViewer {
     const copyBtn = this.shell.querySelector('[data-action="copy"]');
     if (copyBtn) {
       const label =
-        this.state.viewMode === 'triples' ? 'N-Quads' : this.state.viewMode === 'turtle' ? 'Turtle' : 'JSON';
-      copyBtn.textContent = `Copy ${label}`;
+        this.state.viewMode === 'triples'
+          ? this.t('modeNQuads')
+          : this.state.viewMode === 'turtle'
+            ? this.t('modeTurtle')
+            : this.t('modeJson');
+      copyBtn.textContent = this.t('copyFormat', { format: label });
     }
 
     const legend = this.shell.querySelector('[data-el="legend-bar"]');
@@ -1083,7 +1205,7 @@ export class LinkedArtViewer {
     if (stats) {
       const nCount = this.state.graph?.nodes?.length || 0;
       const lCount = this.state.graph?.links?.length || 0;
-      stats.textContent = nCount ? `${nCount} entities · ${lCount} links` : '';
+      stats.textContent = nCount ? this.t('graphStats', { nodes: nCount, links: lCount }) : '';
     }
 
     this.renderLegendDrawer();
@@ -1136,7 +1258,7 @@ export class LinkedArtViewer {
   async renderTriples() {
     const container = this.shell.querySelector('[data-el="triples-content"]');
     if (!this.state.nquadsText) {
-      container.innerHTML = `<div class="text-indigo-600 dark:text-indigo-400 py-4">Converting JSON-LD graph to RDF N-Quads...</div>`;
+      container.innerHTML = `<div class="text-indigo-600 dark:text-indigo-400 py-4">${escapeHtml(this.t('convertingNQuads'))}</div>`;
     }
     await this._ensureRdfSerialized();
 
@@ -1144,14 +1266,12 @@ export class LinkedArtViewer {
       <div class="space-y-3">
         <div class="pb-2 border-b border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
           <div class="flex items-center gap-2">
-            <span class="font-semibold text-slate-700 dark:text-slate-300">RDF N-Quads / Triples</span>
-            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">${this.state.nquadsLineCount} statements</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(this.t('nquadsTitle'))}</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">${escapeHtml(this.t('statementsCount', { count: this.state.nquadsLineCount }))}</span>
           </div>
-          <span class="text-[10px]">
-            Prefixes: <span class="text-cyan-600 dark:text-cyan-400">crm</span>, <span class="text-cyan-600 dark:text-cyan-400">aat</span>, <span class="text-amber-600 dark:text-amber-400">_:b (blank node)</span>
-          </span>
+          <span class="text-[10px]">${escapeHtml(this.t('nquadsPrefixes'))}</span>
         </div>
-        <pre class="whitespace-pre-wrap break-all overflow-x-auto p-2 font-mono leading-relaxed text-[11px] select-all">${formatNQuads(this.state.nquadsText)}</pre>
+        <pre dir="ltr" class="whitespace-pre-wrap break-all overflow-x-auto p-2 font-mono leading-relaxed text-[11px] select-all">${formatNQuads(this.state.nquadsText)}</pre>
       </div>
     `;
   }
@@ -1159,7 +1279,7 @@ export class LinkedArtViewer {
   async renderTurtle() {
     const container = this.shell.querySelector('[data-el="turtle-content"]');
     if (!this.state.turtleText) {
-      container.innerHTML = `<div class="text-indigo-600 dark:text-indigo-400 py-4">Serializing RDF Turtle...</div>`;
+      container.innerHTML = `<div class="text-indigo-600 dark:text-indigo-400 py-4">${escapeHtml(this.t('serializingTurtle'))}</div>`;
     }
     await this._ensureRdfSerialized();
 
@@ -1167,12 +1287,12 @@ export class LinkedArtViewer {
       <div class="space-y-3">
         <div class="pb-2 border-b border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
           <div class="flex items-center gap-2">
-            <span class="font-semibold text-slate-700 dark:text-slate-300">RDF Turtle (.ttl)</span>
-            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">${this.state.nquadsLineCount} statements</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(this.t('turtleTitle'))}</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">${escapeHtml(this.t('statementsCount', { count: this.state.nquadsLineCount }))}</span>
           </div>
-          <span class="text-[10px]">Subject-grouped with CIDOC-CRM &amp; Linked Art prefixes</span>
+          <span class="text-[10px]">${escapeHtml(this.t('turtleSubtitle'))}</span>
         </div>
-        <pre class="whitespace-pre-wrap break-words overflow-x-auto p-2 font-mono leading-relaxed text-[11px] select-all">${formatTurtle(this.state.turtleText)}</pre>
+        <pre dir="ltr" class="whitespace-pre-wrap break-words overflow-x-auto p-2 font-mono leading-relaxed text-[11px] select-all">${formatTurtle(this.state.turtleText)}</pre>
       </div>
     `;
   }
@@ -1187,7 +1307,7 @@ export class LinkedArtViewer {
     if (!content || !navigator.clipboard) return;
     navigator.clipboard.writeText(content);
     const prev = btn.textContent;
-    btn.textContent = 'Copied!';
+    btn.textContent = this.t('copied');
     btn.classList.add('text-emerald-600', 'dark:text-emerald-400');
     setTimeout(() => {
       btn.textContent = prev;
@@ -1323,7 +1443,7 @@ export class LinkedArtViewer {
       .attr('viewBox', [0, 0, width, height])
       .attr('preserveAspectRatio', 'xMidYMid meet')
       .attr('role', 'img')
-      .attr('aria-label', 'Linked Art entity relationship graph')
+      .attr('aria-label', this.t('graphAria'))
       .attr('class', 'select-none');
 
     this._svg = svg;
@@ -1590,7 +1710,7 @@ export class LinkedArtViewer {
           </span>
           <h4 class="lav-rich-html text-sm font-semibold text-slate-900 dark:text-slate-100">${sanitizeHtml(node.label)}</h4>
         </div>
-        <button type="button" data-action="close-inspector" aria-label="Close inspector" class="text-slate-400 hover:text-slate-800 dark:hover:text-white transition p-1">
+        <button type="button" data-action="close-inspector" aria-label="${escapeHtml(this.t('closeInspectorAria'))}" class="text-slate-400 hover:text-slate-800 dark:hover:text-white transition p-1">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -1602,10 +1722,10 @@ export class LinkedArtViewer {
           node.defined_by
             ? `<div class="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/40 rounded-md space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-400 tracking-wider">Geographic Coordinates</span>
-                  ${mapUrl ? `<a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-semibold">Open Map</a>` : ''}
+                  <span class="text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-400 tracking-wider">${escapeHtml(this.t('geoCoordsHeading'))}</span>
+                  ${mapUrl ? `<a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-semibold">${escapeHtml(this.t('openMap'))}</a>` : ''}
                 </div>
-                <div class="p-2 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/20 rounded font-mono text-emerald-700 dark:text-emerald-300 select-all break-all text-[11px]">${escapeHtml(node.defined_by)}</div>
+                <div dir="ltr" class="p-2 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/20 rounded font-mono text-emerald-700 dark:text-emerald-300 select-all break-all text-[11px]">${escapeHtml(node.defined_by)}</div>
               </div>`
             : ''
         }
@@ -1613,10 +1733,10 @@ export class LinkedArtViewer {
         ${
           prov && (prov.assigned_by || prov.technique || prov.rationale)
             ? `<div class="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 rounded-lg space-y-1.5">
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 block">Attribution Provenance</span>
-                ${prov.assigned_by ? `<p class="text-[11px]"><strong class="text-slate-600 dark:text-slate-400">Assigned by:</strong> <span class="lav-rich-html">${sanitizeHtml(prov.assigned_by)}</span></p>` : ''}
-                ${prov.technique ? `<p class="text-[11px]"><strong class="text-slate-600 dark:text-slate-400">Technique:</strong> <span class="lav-rich-html">${sanitizeHtml(prov.technique)}</span></p>` : ''}
-                ${prov.rationale ? `<div class="text-[11px]"><strong class="text-slate-600 dark:text-slate-400">Rationale:</strong> <span class="lav-rich-html">${sanitizeHtml(prov.rationale)}</span></div>` : ''}
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 block">${escapeHtml(this.t('attributionHeading'))}</span>
+                ${prov.assigned_by ? `<p class="text-[11px]"><strong class="text-slate-600 dark:text-slate-400">${escapeHtml(this.t('assignedBy'))}</strong> <span class="lav-rich-html">${sanitizeHtml(prov.assigned_by)}</span></p>` : ''}
+                ${prov.technique ? `<p class="text-[11px]"><strong class="text-slate-600 dark:text-slate-400">${escapeHtml(this.t('technique'))}</strong> <span class="lav-rich-html">${sanitizeHtml(prov.technique)}</span></p>` : ''}
+                ${prov.rationale ? `<div class="text-[11px]"><strong class="text-slate-600 dark:text-slate-400">${escapeHtml(this.t('rationale'))}</strong> <span class="lav-rich-html">${sanitizeHtml(prov.rationale)}</span></div>` : ''}
               </div>`
             : ''
         }
@@ -1624,24 +1744,24 @@ export class LinkedArtViewer {
         ${
           node.timeSpan || node.actors?.length || node.places?.length
             ? `<div class="p-3 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-500/30 rounded-lg space-y-2">
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-400 block">Temporal &amp; Event Context</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-400 block">${escapeHtml(this.t('temporalHeading'))}</span>
                 ${node.timeSpan?.label ? `<p class="lav-rich-html font-medium text-purple-900 dark:text-purple-200">${sanitizeHtml(node.timeSpan.label)}</p>` : ''}
                 ${
                   node.timeSpan?.begin || node.timeSpan?.end
-                    ? `<div class="font-mono text-[11px] text-purple-800 dark:text-purple-300 bg-white dark:bg-slate-900/60 p-2 rounded border border-purple-200 dark:border-purple-500/20">
+                    ? `<div dir="ltr" class="font-mono text-[11px] text-purple-800 dark:text-purple-300 bg-white dark:bg-slate-900/60 p-2 rounded border border-purple-200 dark:border-purple-500/20">
                         ${escapeHtml(node.timeSpan.begin || '…')} → ${escapeHtml(node.timeSpan.end || '…')}
                       </div>`
                     : ''
                 }
                 ${
                   node.actors?.length
-                    ? `<div><span class="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 block mb-1">Carried Out By:</span>
+                    ? `<div><span class="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 block mb-1">${escapeHtml(this.t('carriedOutBy'))}</span>
                        <div class="flex flex-wrap gap-1">${node.actors.map((a) => `<span class="lav-rich-html px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 text-[11px]">${sanitizeHtml(a)}</span>`).join('')}</div></div>`
                     : ''
                 }
                 ${
                   node.places?.length
-                    ? `<div><span class="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 block mb-1">Took Place At:</span>
+                    ? `<div><span class="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 block mb-1">${escapeHtml(this.t('tookPlaceAt'))}</span>
                        <div class="flex flex-wrap gap-1">${node.places.map((p) => `<span class="lav-rich-html px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[11px]">${sanitizeHtml(p)}</span>`).join('')}</div></div>`
                     : ''
                 }
@@ -1653,25 +1773,25 @@ export class LinkedArtViewer {
           node.isIiif && safeManifestUrl
             ? `<div class="p-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 rounded-lg space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">IIIF Presentation Manifest</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">${escapeHtml(this.t('iiifHeading'))}</span>
                   <div class="flex items-center gap-1">
-                    <button type="button" data-action="expand-uri" data-uri="${escapeHtml(safeManifestUrl)}" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold">Expand</button>
-                    <button type="button" data-action="copy-text" data-copy-value="${escapeHtml(safeManifestUrl)}" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">Copy</button>
-                    <a href="${escapeHtml(safeManifestUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">Open</a>
+                    <button type="button" data-action="expand-uri" data-uri="${escapeHtml(safeManifestUrl)}" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold">${escapeHtml(this.t('iiifExpand'))}</button>
+                    <button type="button" data-action="copy-text" data-copy-value="${escapeHtml(safeManifestUrl)}" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">${escapeHtml(this.t('copy'))}</button>
+                    <a href="${escapeHtml(safeManifestUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">${escapeHtml(this.t('open'))}</a>
                   </div>
                 </div>
-                <div class="p-2 bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/20 rounded font-mono text-[10px] text-indigo-700 dark:text-indigo-300 break-all">${escapeHtml(safeManifestUrl)}</div>
+                <div dir="ltr" class="p-2 bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/20 rounded font-mono text-[10px] text-indigo-700 dark:text-indigo-300 break-all">${escapeHtml(safeManifestUrl)}</div>
                 ${
                   node.iiifCanvases?.length
                     ? `<div class="space-y-1.5 pt-1">
-                        <div class="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">Canvases (${node.iiifTotalCanvases || node.iiifCanvases.length})</div>
+                        <div class="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">${escapeHtml(this.t('iiifCanvasesCount', { count: node.iiifTotalCanvases || node.iiifCanvases.length }))}</div>
                         <div class="grid grid-cols-3 gap-1.5">
                           ${node.iiifCanvases
                             .slice(0, 6)
                             .map((c) => {
                               const thumb = sanitizeUrl(c.imageUrl, false);
                               return `<div class="rounded border border-indigo-200/70 dark:border-indigo-500/30 bg-white dark:bg-slate-900 overflow-hidden text-[9.5px]">
-                                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(c.label)}" class="w-full h-14 object-cover" loading="lazy" />` : `<div class="w-full h-14 flex items-center justify-center text-slate-400">Canvas</div>`}
+                                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(c.label)}" class="w-full h-14 object-cover" loading="lazy" />` : `<div class="w-full h-14 flex items-center justify-center text-slate-400">${escapeHtml(this.t('iiifCanvasFallback'))}</div>`}
                                 <div class="px-1 py-0.5 truncate text-slate-700 dark:text-slate-300" title="${escapeHtml(c.label)}">${escapeHtml(c.label)}</div>
                               </div>`;
                             })
@@ -1700,7 +1820,7 @@ export class LinkedArtViewer {
         ${
           safeImageUrl
             ? `<div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-2.5">
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 block mb-2">Visual Depiction</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 block mb-2">${escapeHtml(this.t('visualDepictionHeading'))}</span>
                 <div class="rounded bg-white dark:bg-slate-950 overflow-hidden border border-slate-200 dark:border-slate-800/60 aspect-video flex items-center justify-center">
                   <img src="${escapeHtml(safeImageUrl)}" alt="${escapeHtml(node.label)}" class="max-h-full max-w-full object-contain" loading="lazy" />
                 </div>
@@ -1711,7 +1831,7 @@ export class LinkedArtViewer {
         ${
           node.content
             ? `<div>
-                <span class="block text-[10px] font-semibold uppercase text-teal-600 dark:text-teal-400 tracking-wider mb-1">Text / Inscription</span>
+                <span class="block text-[10px] font-semibold uppercase text-teal-600 dark:text-teal-400 tracking-wider mb-1">${escapeHtml(this.t('textInscriptionHeading'))}</span>
                 <div class="lav-rich-html p-3 bg-slate-50 dark:bg-slate-900 border border-teal-200 dark:border-teal-500/30 rounded-md text-xs text-teal-800 dark:text-teal-200 break-words ${hasBlockHtml ? 'leading-relaxed' : 'font-mono whitespace-pre-wrap'}">${sanitizeHtml(node.content)}</div>
               </div>`
             : ''
@@ -1720,7 +1840,7 @@ export class LinkedArtViewer {
         ${
           node.value && !node.content
             ? `<div>
-                <span class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 tracking-wider mb-1">Measurement Value</span>
+                <span class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 tracking-wider mb-1">${escapeHtml(this.t('measurementHeading'))}</span>
                 <div class="p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded font-mono text-cyan-700 dark:text-cyan-300 font-semibold">${escapeHtml(node.value)}</div>
               </div>`
             : ''
@@ -1730,17 +1850,17 @@ export class LinkedArtViewer {
           node.id && !node.id.startsWith('node_')
             ? `<div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 tracking-wider">Linked Data URI</span>
+                  <span class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 tracking-wider">${escapeHtml(this.t('linkedDataUriHeading'))}</span>
                   ${
                     isHttpUri
-                      ? `<button type="button" data-action="expand-uri" data-uri="${escapeHtml(safeNodeUri)}" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition">Expand URI</button>`
+                      ? `<button type="button" data-action="expand-uri" data-uri="${escapeHtml(safeNodeUri)}" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition">${escapeHtml(this.t('expandUri'))}</button>`
                       : ''
                   }
                 </div>
                 ${
                   safeNodeUri
-                    ? `<a href="${escapeHtml(safeNodeUri)}" target="_blank" rel="noopener noreferrer" class="block p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-cyan-700 dark:text-cyan-400 hover:underline break-all">${escapeHtml(safeNodeUri)}</a>`
-                    : `<div class="block p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded font-mono text-slate-600 dark:text-slate-400 break-all">${escapeHtml(node.id)}</div>`
+                    ? `<a dir="ltr" href="${escapeHtml(safeNodeUri)}" target="_blank" rel="noopener noreferrer" class="block p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-cyan-700 dark:text-cyan-400 hover:underline break-all">${escapeHtml(safeNodeUri)}</a>`
+                    : `<div dir="ltr" class="block p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded font-mono text-slate-600 dark:text-slate-400 break-all">${escapeHtml(node.id)}</div>`
                 }
                 ${
                   expandStatus

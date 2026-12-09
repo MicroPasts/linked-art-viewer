@@ -1,7 +1,9 @@
 import type {
   LavAccent,
   LavLayout,
+  LavLocale,
   LavLogoOptions,
+  LavMessages,
   LavTheme,
   LavThemeTokens,
   LavViewMode,
@@ -26,6 +28,8 @@ export declare class LinkedArtViewerElement extends HTMLElement {
   accent: LavAccent;
   themeTokens: LavThemeTokens | null;
   logo: string | LavLogoOptions | null;
+  locale: LavLocale;
+  messages: Partial<LavMessages> | null;
 
   loadUrl(url: string): Promise<void> | undefined;
   setData(jsonOrString: Record<string, unknown> | string): void;
@@ -35,6 +39,9 @@ export declare class LinkedArtViewerElement extends HTMLElement {
   setAccent(accent: LavAccent): void;
   setThemeTokens(tokens: LavThemeTokens | null): void;
   setLogo(logo: string | LavLogoOptions | null): void;
+  getLocale(): string;
+  setLocale(locale: LavLocale): void;
+  setMessages(overrides: Partial<LavMessages> | null): void;
   setLayout(layout: LavLayout): void;
   expandUri(uri: string): Promise<void> | undefined;
   zoomToFit(): void;

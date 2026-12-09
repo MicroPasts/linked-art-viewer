@@ -126,6 +126,18 @@
     "excerpt": "Both LinkedArtViewer and <linked-art-viewer> support scoped CSS theming without affecting the host document."
   },
   {
+    "title": "Internationalisation",
+    "pageTitle": "Internationalisation (i18n)",
+    "href": "./internationalisation.html",
+    "excerpt": "@micropasts/linked-art-viewer ships with the same 10 built-in languages as @micropasts/chrono-manifest, with automatic BCP-47 normalisation (fr-CA → fr, cy-GB → cy, ar-EG → ar), au"
+  },
+  {
+    "title": "Synchronising with ChronoManifest (or any Host App)",
+    "pageTitle": "Internationalisation",
+    "href": "./internationalisation.html#synchronising-with-chronomanifest-or-any-host-app",
+    "excerpt": "@micropasts/linked-art-viewer ships with the same 10 built-in languages as @micropasts/chrono-manifest, with automatic BCP-47 normalisation (fr-CA → fr, cy-GB → cy, ar-EG → ar), au"
+  },
+  {
     "title": "Configuration Options & API",
     "pageTitle": "Configuration Options & API",
     "href": "./configuration-options-api.html",

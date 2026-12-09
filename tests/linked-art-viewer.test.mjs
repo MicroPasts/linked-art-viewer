@@ -9,6 +9,16 @@ import { resolveLavThemeStyles, LAV_ACCENT_PRESETS, isLavAccentPreset } from '..
 import { convertToNQuads, nquadsToTurtle } from '../src/rdf.js';
 import { renderTreeHtml, formatNQuads, formatTurtle, sanitizeHtml, sanitizeUrl } from '../src/views.js';
 import { renderLogoHtml } from '../src/template.js';
+import {
+  BUILTIN_LAV_LOCALES,
+  getRegisteredLocales,
+  normalizeLocaleCode,
+  getLocaleDirection,
+  resolveMessages,
+  createTranslator,
+  registerLocale,
+} from '../src/i18n/index.js';
+import { en } from '../src/i18n/locales/en.js';
 import { syncDocsFromReadme } from '../scripts/build-docs-pages.mjs';
 
 const SAMPLE_RECORD = {
@@ -281,6 +291,39 @@ describe('HTML & URL sanitization for inspector popups', () => {
     assert.equal(renderLogoHtml({ src: 'javascript:alert(1)' }), '');
     const strippedHref = renderLogoHtml({ src: './micropasts-logo.webp', href: 'javascript:alert(1)' });
     assert.doesNotMatch(strippedHref, /<a\b/i);
+  });
+});
+
+describe('Internationalisation (10 locales + RTL + custom registration)', () => {
+  it('registers all 10 chrono-manifest locales with complete translation coverage', () => {
+    assert.deepEqual(BUILTIN_LAV_LOCALES, ['en', 'fr', 'de', 'es', 'it', 'cy', 'ar', 'nl', 'pt', 'el']);
+    const enKeys = Object.keys(en);
+
+    for (const code of BUILTIN_LAV_LOCALES) {
+      const msgs = resolveMessages(code);
+      for (const key of enKeys) {
+        assert.equal(typeof msgs[key], 'string', `Missing key "${key}" in locale "${code}"`);
+        assert.ok(msgs[key].length > 0, `Empty key "${key}" in locale "${code}"`);
+      }
+    }
+
+    assert.equal(getLocaleDirection('ar'), 'rtl');
+    assert.equal(getLocaleDirection('cy'), 'ltr');
+    assert.equal(normalizeLocaleCode('fr-CA'), 'fr');
+    assert.equal(normalizeLocaleCode('ar_EG'), 'ar');
+    assert.equal(normalizeLocaleCode('cy-GB'), 'cy');
+  });
+
+  it('interpolates placeholders, supports overrides, and registers custom locales', () => {
+    const tFr = createTranslator('fr', { brandBadge: 'Musée Test' });
+    assert.equal(tFr('brandBadge'), 'Musée Test');
+    assert.equal(tFr('graphStats', { nodes: 12, links: 18 }), '12 entités · 18 liens');
+
+    registerLocale('ja', { modeGraph: 'グラフ' }, { label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' });
+    assert.ok(getRegisteredLocales().some((l) => l.code === 'ja' && l.nativeLabel === '日本語'));
+    const tJa = createTranslator('ja');
+    assert.equal(tJa('modeGraph'), 'グラフ');
+    assert.equal(tJa('modeTree'), en.modeTree); // English fallback for omitted keys
   });
 });
 

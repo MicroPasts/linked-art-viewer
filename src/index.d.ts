@@ -3,6 +3,18 @@ export type LavViewMode = 'graph' | 'tree' | 'raw' | 'triples' | 'turtle';
 export type LavLayout = 'force' | 'radial';
 export type LavAccentPreset = 'indigo' | 'emerald' | 'amber' | 'rose' | 'sky' | 'violet' | 'teal' | 'slate';
 export type LavAccent = LavAccentPreset | (string & {});
+export type BuiltinLavLocale = 'en' | 'fr' | 'de' | 'es' | 'it' | 'cy' | 'ar' | 'nl' | 'pt' | 'el';
+export type LavLocale = BuiltinLavLocale | 'auto' | (string & {});
+export type LavDirection = 'ltr' | 'rtl';
+
+export interface LavLocaleInfo {
+  code: string;
+  label: string;
+  nativeLabel: string;
+  dir: LavDirection;
+}
+
+export type LavMessages = Record<string, string>;
 
 export interface LavThemeTokens {
   accent?: LavAccent;
@@ -84,6 +96,9 @@ export interface LinkedArtViewerOptions {
   themeTokens?: LavThemeTokens | null;
   customCss?: string;
   logo?: string | LavLogoOptions | null;
+  locale?: LavLocale;
+  messages?: Partial<LavMessages> | null;
+  showLocaleSelector?: boolean;
   layout?: LavLayout;
   modal?: boolean;
   buttonText?: string;
@@ -95,6 +110,7 @@ export interface LinkedArtViewerOptions {
   onNodeSelect?: (node: LavGraphNode | null) => void;
   onModeChange?: (mode: LavViewMode) => void;
   onThemeChange?: (theme: LavTheme) => void;
+  onLocaleChange?: (locale: string) => void;
   onDataLoad?: (data: Record<string, unknown>) => void;
   onError?: (error: Error) => void;
 }
@@ -122,6 +138,25 @@ export interface ResolvedLavTheme {
 export declare const LAV_ACCENT_PRESETS: Record<LavAccentPreset, AccentPalette>;
 export declare const NODE_COLORS: Record<string, string>;
 export declare const BUNDLED_LINKED_ART_CONTEXT: Record<string, unknown>;
+export declare const BUILTIN_LAV_LOCALES: readonly BuiltinLavLocale[];
+export declare const LAV_LOCALE_STORAGE_KEY: string;
+
+export declare function registerLocale(
+  code: string,
+  messages: Partial<LavMessages>,
+  options?: { label?: string; nativeLabel?: string; dir?: LavDirection }
+): void;
+export declare function getRegisteredLocales(): LavLocaleInfo[];
+export declare function normalizeLocaleCode(raw?: string | null): string | null;
+export declare function detectBrowserLocale(): string;
+export declare function getLocaleInfo(locale: LavLocale): LavLocaleInfo;
+export declare function getLocaleDirection(locale: LavLocale): LavDirection;
+export declare function resolveMessages(locale: LavLocale, overrides?: Partial<LavMessages> | null): LavMessages;
+export declare function formatMessage(template: string, params?: Record<string, string | number>): string;
+export declare function createTranslator(
+  locale: LavLocale,
+  overrides?: Partial<LavMessages> | null
+): (key: string, params?: Record<string, string | number>) => string;
 
 export declare function isLavAccentPreset(value: string): value is LavAccentPreset;
 export declare function resolveLavThemeStyles(accent?: LavAccent, tokens?: LavThemeTokens | null): ResolvedLavTheme;
@@ -162,6 +197,9 @@ export declare class LinkedArtViewer {
   setThemeTokens(tokens: LavThemeTokens | null): void;
   setCustomCss(css: string): void;
   setLogo(logo: string | LavLogoOptions | null): void;
+  getLocale(): string;
+  setLocale(locale: LavLocale): void;
+  setMessages(overrides: Partial<LavMessages> | null): void;
   setLayout(layout: LavLayout): void;
   loadUrl(url: string): Promise<void>;
   setData(jsonOrString: Record<string, unknown> | string): void;
