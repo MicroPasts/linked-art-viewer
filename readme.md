@@ -1,29 +1,73 @@
 # Linked Art Viewer (`@micropasts/linked-art-viewer`)
 
-A standalone, framework-agnostic network graph, collapsible tree, JSON, and RDF N-Quads viewer for [Linked Art](https://linked.art/) JSON-LD cultural heritage records.
+A standalone, framework-agnostic viewer for applications that create or consume [Linked Art](https://linked.art/) JSON-LD. Linked Art Viewer turns Linked Art objects into navigable network graphs, collapsible trees, formatted JSON and RDF exports without requiring a host framework or runtime CDN.
 
-Built with D3.js, `jsonld.js`, and bundled Tailwind CSS v4—requiring zero runtime CDN dependencies or host-framework CSS setup. Available both as a standard JavaScript class and as an encapsulated **Shadow DOM Web Component** (`<linked-art-viewer>`) with full CSS custom property theming.
+Built with D3.js, `jsonld.js` and bundled Tailwind CSS v4, it is available as a standard JavaScript class and as an encapsulated **Shadow DOM Web Component** (`<linked-art-viewer>`).
 
-* **Live Demo:** [micropasts.github.io/linked-art-viewer](https://micropasts.github.io/linked-art-viewer/)
-* **Documentation Guide:** [micropasts.github.io/linked-art-viewer/guide/](https://micropasts.github.io/linked-art-viewer/guide/)
-* **Repository:** [github.com/micropasts/linked-art-viewer](https://github.com/micropasts/linked-art-viewer)
+| Live demo | Documentation | npm package |
+| --- | --- | --- |
+| [Interactive playground](https://micropasts.github.io/linked-art-viewer/) | [Integration guide](https://micropasts.github.io/linked-art-viewer/guide/) | [`@micropasts/linked-art-viewer`](https://www.npmjs.com/package/@micropasts/linked-art-viewer) |
 
-![A screenshot of the linked art viewer in action](./images/screenshot.jpg)
+![Linked Art Viewer showing a connected Linked Art network graph](./images/screenshot.jpg)
+
+The project supports modern browsers and works with any bundler or CMS. It is intended for applications that already produce or retrieve Linked Art JSON-LD. It has no runtime CDN dependency, no required host CSS framework, and no server-side Linked Art service.
+
+### What is Linked Art?
+
+[Linked Art](https://linked.art/) is a practical, community-developed model for describing artworks, objects, people, places and events as interoperable JSON-LD. It uses familiar web identifiers and explicit relationships to connect museum and collection data across institutions and applications.
+
+For implementation details, consult the [Linked Art documentation](https://linked.art/), [API specification](https://linked.art/api/1.0/) and [worked examples](https://linked.art/example/).
+
+### Who uses Linked Art
+
+Linked Art is used across the museum and cultural heritage sector. Examples include:
+
+* [Yale LUX](https://lux.collections.yale.edu/) for connected Yale museum, library and archive collections.
+* [J. Paul Getty Trust](https://www.getty.edu/research/tools/provenance/) for Getty collection information and Linked Open Data services.
+* [The Fitzwilliam Museum](https://collection.beta.fitz.ms/) for a Linked Data collection platform.
+* [The Rijksmuseum](https://www.rijksmuseum.nl/en/collection) for collection publishing and Linked Data resources.
 
 ---
 
 ## Features
 
-* **Five Synchronized Inspection Views:**
-  * **Interactive Network Graph:** Force-directed and Radial Tree D3 layouts with pan, zoom, node dragging, interactive legend class filtering, live node search, keyboard navigation, SVG/PNG export, and semantic color coding across CIDOC-CRM / Linked Art classes (`HumanMadeObject`, `Production`, `Activity`, `Person`, `Group`, `Place`, `TimeSpan`, `Type`, `Material`, `Dimension`, `LinguisticObject`, `VisualItem`, `InformationObject`, and `Set`).
-  * **Rich Node Inspector Drawer:** Click or press `Enter` on any node to view its Linked Data URI (with one-click **Expand URI** dereferencing to merge linked subgraphs), Attribution Provenance (`AttributeAssignment`), IIIF Presentation manifests, WKT geographic coordinates (with direct OpenStreetMap links), temporal spans, actors, places, inscriptions, measurements, and visual depictions.
-  * **Collapsible JSON Tree:** Interactive syntax-highlighted tree with Expand All / Collapse All controls and inline entity type/label badges.
-  * **Raw JSON, RDF N-Quads & RDF Turtle (`.ttl`):** Formatted JSON-LD source view and live client-side RDF N-Quads & subject-grouped Turtle serialization with an offline-capable bundled Linked Art `@context`, prefix shortening (`crm:`, `aat:`, `la:`, `nomisma:`, `rdf:`, `rdfs:`), one-click copy, and `.jsonld` / `.nq` / `.ttl` downloads.
-* **Shadow DOM Web Component (`<linked-art-viewer>`):** Drop-in custom element with encapsulated Tailwind v4 CSS, zero style leakage to or from the host page, reactive HTML attributes, CSS `::part()` hooks, TypeScript declarations, and bubbling `CustomEvent`s.
-* **CSS Theming & Design Tokens:** Scoped light/dark mode, 8 built-in accent presets (`indigo`, `emerald`, `amber`, `rose`, `sky`, `violet`, `teal`, `slate`), arbitrary hex/CSS accent colors, `--lav-*` CSS custom properties, D3 graph canvas/node color overrides, and `customCss` injection.
-* **Internationalisation (10 Built-in Languages + RTL):** Full UI localisation in English (`en`), French (`fr`), German (`de`), Spanish (`es`), Italian (`it`), Welsh (`cy`), Arabic (`ar`, with automatic `dir="rtl"` layout mirroring), Dutch (`nl`), Portuguese (`pt`), and Greek (`el`), plus runtime `registerLocale()`, `setLocale()`, and `lav-locale-change` events for seamless host-app synchronisation (e.g. `@micropasts/chrono-manifest`).
-* **Flexible Data Input:** Load Linked Art JSON-LD directly from a remote/local endpoint URL, via the built-in interactive URL bar, or programmatically from a JavaScript object or JSON string.
-* **Inline & Modal Modes:** Embed directly into a page container or render as a compact trigger button that opens a full-screen modal dialog.
+* **Five synchronized inspection views:** display Linked Art JSON-LD as an interactive D3 network graph, rich node inspector, collapsible JSON tree, formatted JSON-LD or RDF N-Quads/Turtle.
+* **Semantic graph navigation:** force-directed and radial layouts, pan and zoom, node dragging, legend filtering, search, keyboard navigation, SVG/PNG export and CIDOC CRM / Linked Art color coding.
+* **Connected record details:** view provenance, IIIF manifests, WKT coordinates, temporal spans, actors, places, inscriptions, measurements and visual depictions.
+* **Framework-neutral integration:** use the JavaScript class in vanilla HTML, React or Vue, or register the encapsulated `<linked-art-viewer>` custom element.
+* **Theme and layout control:** use light or dark themes, eight accent presets, custom colors, design tokens and optional custom CSS.
+* **Internationalised interface:** ten built-in locales, including Arabic with RTL layout, plus runtime locale registration and synchronisation events.
+* **Flexible data loading:** fetch from a URL, paste or upload JSON-LD, pass an object or JSON string, or update a mounted viewer with `setData()`.
+* **Inline or modal presentation:** embed directly in a page or mount a compact trigger button that opens an accessible full-screen dialog.
+
+---
+
+## Architecture
+
+The viewer separates parsing, graph rendering, RDF conversion and presentation so the same data can be used in Light DOM and Shadow DOM integrations:
+
+```mermaid
+flowchart LR
+  Input["URL / Object / JSON string"] --> Parse["Linked Art Parser"]
+  Parse --> Graph["D3 Graph Model"]
+  Parse --> Tree["JSON Tree"]
+  Parse --> RDF["N-Quads / Turtle"]
+  Graph --> Inspector["Node Inspector"]
+  Graph --> Export["SVG / PNG Export"]
+  Parse --> Shell["Linked Art Viewer Shell"]
+  Shell --> WC["Shadow DOM Web Component"]
+  Shell --> Framework["JavaScript / React / Vue"]
+```
+
+Core source areas:
+
+* `src/index.js` — public class API and viewer state.
+* `src/parser.js` — Linked Art graph normalization.
+* `src/views.js` — tree, RDF and HTML rendering helpers.
+* `src/template.js` — inline, modal and viewer shell markup.
+* `src/theme.js` and `src/style.css` — themes and design tokens.
+* `src/web-component.js` — encapsulated custom element.
+* `src/i18n/` — locale definitions and runtime localisation.
 
 ---
 
@@ -563,6 +607,9 @@ npm test
 
 # Build static GitHub Pages demo site + docs/guide/ (outputs to docs/)
 npm run build:docs
+
+# Preview the generated GitHub Pages build locally
+npm run preview:docs
 ```
 
 ---

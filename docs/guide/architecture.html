@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architecture — Linked Art Viewer (@micropasts/linked-art-viewer) Docs</title>
+    <meta name="description" content="The viewer separates parsing, graph rendering, RDF conversion and presentation so the same data can be used in Light DOM and Shadow DOM integrations:" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('linked-art-viewer:theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">LA</span>
+          <span>Linked Art Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview &amp; Features</a></li>
+<li><a class="nav-link" href="./architecture.html" aria-current="page">Architecture</a></li>
+<li><a class="nav-link" href="./installation-quick-start.html">Installation &amp; Quick Start</a></li>
+<li><a class="nav-link" href="./usage-patterns.html">Usage Patterns</a></li>
+<li><a class="nav-link" href="./shadow-dom-web-component.html">Shadow DOM Web Component</a></li>
+<li><a class="nav-link" href="./css-theming-design-tokens.html">CSS Theming &amp; Design Tokens</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./configuration-options-api.html">Configuration Options &amp; API</a></li>
+<li><a class="nav-link" href="./visual-indicators-node-legend.html">Visual Indicators &amp; Node Legend</a></li>
+<li><a class="nav-link" href="./development-building.html">Development &amp; Building</a></li>
+<li><a class="nav-link" href="./license.html">License</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Linked Art Viewer Guide</div>
+        <h1>Architecture</h1>
+        
+        <p>The viewer separates parsing, graph rendering, RDF conversion and presentation so the same data can be used in Light DOM and Shadow DOM integrations:</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  Input[&quot;URL / Object / JSON string&quot;] --&gt; Parse[&quot;Linked Art Parser&quot;]
+  Parse --&gt; Graph[&quot;D3 Graph Model&quot;]
+  Parse --&gt; Tree[&quot;JSON Tree&quot;]
+  Parse --&gt; RDF[&quot;N-Quads / Turtle&quot;]
+  Graph --&gt; Inspector[&quot;Node Inspector&quot;]
+  Graph --&gt; Export[&quot;SVG / PNG Export&quot;]
+  Parse --&gt; Shell[&quot;Linked Art Viewer Shell&quot;]
+  Shell --&gt; WC[&quot;Shadow DOM Web Component&quot;]
+  Shell --&gt; Framework[&quot;JavaScript / React / Vue&quot;]</pre></div>
+<p>Core source areas:</p>
+<ul><li><code>src/index.js</code> — public class API and viewer state.</li><li><code>src/parser.js</code> — Linked Art graph normalization.</li><li><code>src/views.js</code> — tree, RDF and HTML rendering helpers.</li><li><code>src/template.js</code> — inline, modal and viewer shell markup.</li><li><code>src/theme.js</code> and <code>src/style.css</code> — themes and design tokens.</li><li><code>src/web-component.js</code> — encapsulated custom element.</li><li><code>src/i18n/</code> — locale definitions and runtime localisation.</li></ul>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./index.html"><span class="pager-dir">← Previous</span><span class="pager-title">Overview &amp; Features</span></a><a class="pager-link next" href="./installation-quick-start.html"><span class="pager-dir">Next →</span><span class="pager-title">Installation &amp; Quick Start</span></a></nav>
+        <footer class="docs-footer">
+          <span>Synced automatically from <code>readme.md</code> · <code>@micropasts/linked-art-viewer</code></span>
+          <a href="../index.html">Open Interactive Example →</a>
+        </footer>
+      </main>
+
+      
+    </div>
+
+    <script src="./docs.js"></script>
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+      const isDark = document.documentElement.classList.contains('dark');
+      mermaid.initialize({ startOnLoad: true, theme: isDark ? 'dark' : 'default', securityLevel: 'loose' });
+    </script>
+  </body>
+</html>

@@ -3,13 +3,31 @@
     "title": "Overview & Features",
     "pageTitle": "Linked Art Viewer (@micropasts/linked-art-viewer)",
     "href": "./index.html",
-    "excerpt": "A standalone, framework-agnostic network graph, collapsible tree, JSON, and RDF N-Quads viewer for Linked Art JSON-LD cultural heritage records."
+    "excerpt": "A standalone, framework-agnostic viewer for applications that create or consume Linked Art JSON-LD. Linked Art Viewer turns Linked Art objects into navigable network graphs, collapsible trees, formatted JSON and RDF exports without requiring a host framework or runtime CDN."
+  },
+  {
+    "title": "What is Linked Art?",
+    "pageTitle": "Overview & Features",
+    "href": "./index.html#what-is-linked-art",
+    "excerpt": "A standalone, framework-agnostic viewer for applications that create or consume Linked Art JSON-LD. Linked Art Viewer turns Linked Art objects into navigable network graphs, collapsible trees, formatted JSON and RDF exports without requiring a host framework or runtime CDN."
+  },
+  {
+    "title": "Who uses Linked Art",
+    "pageTitle": "Overview & Features",
+    "href": "./index.html#who-uses-linked-art",
+    "excerpt": "A standalone, framework-agnostic viewer for applications that create or consume Linked Art JSON-LD. Linked Art Viewer turns Linked Art objects into navigable network graphs, collapsible trees, formatted JSON and RDF exports without requiring a host framework or runtime CDN."
   },
   {
     "title": "Features",
     "pageTitle": "Overview & Features",
     "href": "./index.html#features",
-    "excerpt": "A standalone, framework-agnostic network graph, collapsible tree, JSON, and RDF N-Quads viewer for Linked Art JSON-LD cultural heritage records."
+    "excerpt": "A standalone, framework-agnostic viewer for applications that create or consume Linked Art JSON-LD. Linked Art Viewer turns Linked Art objects into navigable network graphs, collapsible trees, formatted JSON and RDF exports without requiring a host framework or runtime CDN."
+  },
+  {
+    "title": "Architecture",
+    "pageTitle": "Architecture",
+    "href": "./architecture.html",
+    "excerpt": "The viewer separates parsing, graph rendering, RDF conversion and presentation so the same data can be used in Light DOM and Shadow DOM integrations:"
   },
   {
     "title": "Installation & Quick Start",

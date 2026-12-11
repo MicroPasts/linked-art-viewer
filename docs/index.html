@@ -3,48 +3,154 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Linked Art Viewer — Interactive Configuration Playground &amp; Shadow DOM Demo</title>
-    <script type="module" crossorigin src="./assets/index-Bxp4H63T.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Dj7OEf_c.css">
+    <meta
+      name="description"
+      content="Explore Linked Art JSON-LD records through interactive graph, tree, JSON, RDF N-Quads and Turtle views."
+    />
+    <link rel="icon" type="image/png" href="./assets/micropasts-logo-D3gQqKS2.webp" />
+    <title>Linked Art Viewer — Interactive Linked Data Explorer</title>
+    <script type="module" crossorigin src="./assets/index-EdG0cere.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D5Nb8g2G.css">
   </head>
-  <body class="bg-slate-100 text-slate-900 p-6 md:p-8 space-y-8 font-sans">
-    <div class="max-w-6xl mx-auto space-y-6">
-      <!-- Top Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 class="text-xl font-bold">Linked Art Network Graph Viewer</h1>
-          <p class="text-sm text-slate-600">
-            Interactive Linked Art JSON-LD viewer with CSS theming, RDF Turtle/N-Quads &amp; Shadow DOM Web Component
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <a
-            href="./guide/index.html"
-            class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white hover:bg-slate-700 transition"
-          >
-            Documentation Guide
+  <body class="lav-demo-body">
+    <main class="lav-demo-landing">
+      <section class="lav-demo-hero">
+        <nav class="lav-demo-nav" aria-label="Demo navigation">
+          <a class="lav-demo-brand" href="#" aria-label="Linked Art Viewer home">
+            <img src="data:image/webp;base64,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" alt="" aria-hidden="true" />
+            <span>Linked Art Viewer</span>
           </a>
+          <div class="lav-demo-nav-links">
+            <a href="#features">Features</a>
+            <a href="#demo-playground">Live demo</a>
+            <a href="./guide/index.html">Documentation</a>
+            <a href="https://github.com/micropasts/linked-art-viewer">GitHub</a>
+          </div>
+        </nav>
 
-          <label
-            class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-          >
-            Upload JSON-LD
-            <input id="upload-json-file" type="file" accept=".json,.jsonld,application/json,application/ld+json" class="hidden" />
-          </label>
+        <div class="lav-demo-hero-grid">
+          <div class="lav-demo-hero-copy">
+            <p class="lav-demo-eyebrow">For <a href="https://linked.art/" target="_blank" rel="noopener noreferrer">Linked Art</a> JSON-LD applications</p>
+            <h1>Visualise Linked Art <span>inside your application</span></h1>
+            <p class="lav-demo-lede">
+              Use this component when your application creates or consumes Linked Art JSON-LD.
+              Explore objects, people, places and events through graph, tree, JSON and RDF views.
+            </p>
+            <div class="lav-demo-cta-row">
+              <a class="lav-demo-primary-cta" href="#demo-playground">Try the viewer <span aria-hidden="true">→</span></a>
+              <a class="lav-demo-secondary-cta" href="./guide/installation-quick-start.html">Use it in your project</a>
+            </div>
+            <div class="lav-demo-install">
+              <code>npm install @micropasts/linked-art-viewer</code>
+            </div>
+            <ul class="lav-demo-pills" aria-label="Supported formats and capabilities">
+              <li>Linked Art</li>
+              <li>JSON-LD</li>
+              <li>D3 graph</li>
+              <li>RDF N-Quads</li>
+              <li>RDF Turtle</li>
+            </ul>
+          </div>
 
-          <button
-            id="toggle-paste-json"
-            type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-500 transition"
-          >
-            Paste JSON
-          </button>
-
-          <!-- Modal Trigger Mount Point -->
-          <div id="modal-demo"></div>
+          <div class="lav-demo-preview" aria-hidden="true">
+            <div class="lav-demo-preview-topbar">
+              <span><i></i> Linked Art JSON-LD viewer</span>
+              <span class="lav-demo-preview-status">Actual interface</span>
+            </div>
+            <div class="lav-demo-preview-canvas">
+              <img
+                src="./assets/screenshot-DmXZilr6.jpg"
+                alt=""
+              />
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section id="features" class="lav-demo-feature-section">
+        <div class="lav-demo-section-heading">
+          <p class="lav-demo-section-kicker">For Linked Art JSON-LD applications</p>
+          <h2>Put Linked Art records directly into context</h2>
+          <p>Use it alongside the Linked Art data your application already creates or retrieves, and move from visual relationships to machine-readable representations.</p>
+        </div>
+        <div class="lav-demo-feature-grid">
+          <article><strong>01</strong><h3>Display your Linked Art records</h3><p>Pass Linked Art JSON-LD already produced or retrieved by your museum, collection or cultural heritage application.</p></article>
+          <article><strong>02</strong><h3>Expose the semantic relationships</h3><p>Inspect people, places, materials, dimensions, inscriptions, IIIF media and attribution assignments connected to each object.</p></article>
+          <article><strong>03</strong><h3>Integrate with your stack</h3><p>Use JavaScript, React, Vue 3 or a fully encapsulated Shadow DOM web component with CSS design tokens.</p></article>
+        </div>
+      </section>
+
+      <section class="lav-demo-linked-art-section" aria-labelledby="lav-linked-art-heading">
+        <div class="lav-demo-linked-art-content">
+          <p class="lav-demo-section-kicker">What is Linked Art?</p>
+          <h2 id="lav-linked-art-heading">A linked-data model for cultural heritage</h2>
+          <p>
+            <a href="https://linked.art/" target="_blank" rel="noopener noreferrer">Linked Art</a> is a practical, community-developed model for describing artworks, objects, people, places and events as interoperable JSON-LD.
+          </p>
+          <p>
+            It uses familiar web identifiers and well-defined relationships to connect collection records across museums and applications, while remaining straightforward to create, publish and consume.
+          </p>
+          <div class="lav-demo-linked-art-links">
+            <a href="https://linked.art/" target="_blank" rel="noopener noreferrer">Linked Art documentation <span aria-hidden="true">→</span></a>
+            <a href="https://linked.art/api/1.0/" target="_blank" rel="noopener noreferrer">API specification <span aria-hidden="true">→</span></a>
+            <a href="https://linked.art/example/" target="_blank" rel="noopener noreferrer">Examples <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="lav-demo-adopters-section" aria-labelledby="lav-adopters-heading">
+        <div class="lav-demo-section-heading">
+          <p class="lav-demo-section-kicker">Who uses Linked Art</p>
+          <h2 id="lav-adopters-heading">A shared model for museum data</h2>
+          <p>Linked Art is already used by institutions publishing or exploring cultural heritage information as linked, interoperable JSON-LD.</p>
+        </div>
+        <div class="lav-demo-adopters-grid">
+          <a href="https://lux.collections.yale.edu/" target="_blank" rel="noopener noreferrer">
+            <span>Yale University</span>
+            <img class="lav-demo-adopter-logo lav-demo-adopter-logo-yale" src="./images/yale-logo.svg" alt="Yale University" />
+            <strong>LUX</strong>
+            <small>Explore Yale's linked museum, library and archive collections.</small>
+          </a>
+          <a href="https://www.getty.edu/research/tools/provenance/" target="_blank" rel="noopener noreferrer">
+            <span>J. Paul Getty Trust</span>
+            <img class="lav-demo-adopter-logo lav-demo-adopter-logo-getty" src="./images/getty-logo.png" alt="Getty" />
+            <small>Explore museum collection data and Linked Open Data services.</small>
+          </a>
+          <a href="https://fitzmuseum.cam.ac.uk/explore-our-collection/" target="_blank" rel="noopener noreferrer">
+            <span>University of Cambridge</span>
+            <img class="lav-demo-adopter-logo lav-demo-adopter-logo-fitz" src="./images/fitzwilliam-logo.svg" alt="The Fitzwilliam Museum" />
+            <small>Explore collections through the museum's Linked Data platform.</small>
+          </a>
+          <a href="https://www.rijksmuseum.nl/en/collection" target="_blank" rel="noopener noreferrer">
+            <span>Rijksmuseum Amsterdam</span>
+            <img class="lav-demo-adopter-logo lav-demo-adopter-logo-rijks" src="./images/rijksmuseum-logo.svg" alt="Rijksmuseum" />
+            <small>Explore the museum's collection and Linked Data resources.</small>
+          </a>
+        </div>
+      </section>
+
+      <section id="demo-playground" class="lav-demo-playground-section">
+        <div class="lav-demo-section-heading">
+          <p class="lav-demo-section-kicker">Interactive playground</p>
+          <h2>Configure, preview and copy</h2>
+          <p>Change themes, locales, layouts and viewer options, then copy an integration snippet for your preferred framework.</p>
+        </div>
+        <div class="lav-demo-app-frame">
+          <div class="lav-demo-app-toolbar">
+            <div>
+              <strong>Configuration Playground</strong>
+              <span id="event-status">Click any node in the Shadow DOM viewer to see composed events</span>
+            </div>
+            <div class="lav-demo-app-actions">
+              <a href="./guide/index.html">Documentation</a>
+              <label>
+                Upload JSON-LD
+                <input id="upload-json-file" type="file" accept=".json,.jsonld,application/json,application/ld+json" />
+              </label>
+              <button id="toggle-paste-json" type="button">Paste JSON</button>
+              <div id="modal-demo"></div>
+            </div>
+          </div>
 
       <!-- Optional Paste JSON Drawer -->
       <div id="paste-json-drawer" class="hidden p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-2.5">
@@ -268,7 +374,25 @@
           logo-height="32"
         ></linked-art-viewer>
       </section>
-    </div>
+        </div>
+      </section>
+
+      <section class="lav-demo-final-cta">
+        <div>
+          <p class="lav-demo-section-kicker">For Linked Art JSON-LD applications</p>
+          <h2>Add a Linked Art record viewer</h2>
+          <p>Embed the viewer when your application creates or consumes <a href="https://linked.art/" target="_blank" rel="noopener noreferrer">Linked Art</a> JSON-LD.</p>
+        </div>
+        <div class="lav-demo-cta-row">
+          <a class="lav-demo-primary-cta" href="./guide/installation-quick-start.html">Read the integration guide →</a>
+          <a class="lav-demo-secondary-cta" href="https://github.com/micropasts/linked-art-viewer">View source on GitHub</a>
+        </div>
+      </section>
+      <footer class="lav-demo-footer">
+        <span>Linked Art Viewer by MicroPasts</span>
+        <span>Open source · Built for interoperable cultural heritage</span>
+      </footer>
+    </main>
 
   </body>
 </html>
